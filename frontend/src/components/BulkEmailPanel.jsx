@@ -1,23 +1,22 @@
 import { useState } from "react";
 
-const API_BASE =
-  import.meta.env.VITE_API_BASE ||
-  `${window.location.protocol}//${window.location.hostname}:8000`;
-
-const emailBody = (draft) =>
-  [draft.greeting, "", draft.body, "", draft.signature].filter(Boolean).join("\n").trim();
+import { API_BASE, composeBody, readJson, sendWithGmail } from "../api";
+import AttachResumeToggle from "./AttachResumeToggle";
 
 export default function BulkEmailPanel({
   resumeFile,
   senderName,
   senderEmail,
-  gmailStatus
+  gmailStatus,
+  attachResume,
+  onAttachResumeChange
 }) {
   const [spreadsheet, setSpreadsheet] = useState(null);
   const [filterText, setFilterText] = useState("");
   const [mode, setMode] = useState("review");
   const [drafts, setDrafts] = useState([]);
   const [skipped, setSkipped] = useState([]);
+  const [failed, setFailed] = useState([]);
   const [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("");
 
@@ -31,22 +30,13 @@ export default function BulkEmailPanel({
 
   const sendDraft = async (draft, index) => {
     setDraftStatus(index, "sending");
-    const body = draft.editedBody ?? emailBody(draft);
     try {
-      const response = await fetch(`${API_BASE}/auth/gmail/send`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          recipient: draft.recipient,
-          subject: draft.editedSubject ?? draft.subject,
-          body
-        })
+      await sendWithGmail({
+        recipient: draft.recipient,
+        subject: draft.editedSubject ?? draft.subject,
+        body: draft.editedBody ?? composeBody(draft),
+        attachment: attachResume ? resumeFile : null
       });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.detail || "Gmail could not send this email.");
-      }
       setDraftStatus(index, "sent");
       return true;
     } catch (error) {
@@ -88,6 +78,7 @@ export default function BulkEmailPanel({
     setStatus("loading");
     setDrafts([]);
     setSkipped([]);
+    setFailed([]);
     try {
       const form = new FormData();
       form.append("resume_file", resumeFile);
@@ -100,12 +91,13 @@ export default function BulkEmailPanel({
         method: "POST",
         body: form
       });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.detail || "Could not generate the email batch.");
-      }
+      const data = await readJson(response, "Could not generate the email batch.");
       setDrafts(data.drafts.map((draft) => ({ ...draft, sendStatus: "pending" })));
-      setSkipped(data.skipped || []);
+      setSkipped(data.skipped);
+      setFailed(data.failed);
+      const failedNote = data.failed.length
+        ? ` ${data.failed.length} row(s) could not be generated.`
+        : "";
       setStatus("success");
 
       if (mode === "auto") {
@@ -121,10 +113,10 @@ export default function BulkEmailPanel({
           }
           sent += 1;
         }
-        setMessage(`Automatically sent ${sent} email(s).`);
+        setMessage(`Automatically sent ${sent} email(s).${failedNote}`);
       } else {
         setMessage(
-          `Generated ${data.drafts.length} draft(s) for review.${data.skipped.length ? ` Skipped ${data.skipped.length} incomplete row(s).` : ""}`
+          `Generated ${data.drafts.length} draft(s) for review.${data.skipped.length ? ` Skipped ${data.skipped.length} incomplete row(s).` : ""}${failedNote}`
         );
       }
     } catch (error) {
@@ -208,6 +200,12 @@ export default function BulkEmailPanel({
         </label>
       </fieldset>
 
+      <AttachResumeToggle
+        resumeFile={resumeFile}
+        checked={attachResume}
+        onChange={onAttachResumeChange}
+      />
+
       <button className="primary" type="button" onClick={handleGenerate} disabled={status === "loading"}>
         {status === "loading"
           ? "Reading workbook and generating..."
@@ -229,6 +227,19 @@ export default function BulkEmailPanel({
             {skipped.map((row) => (
               <li key={`${row.worksheet}-${row.row_number}`}>
                 {row.worksheet}, row {row.row_number}: {row.reason}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+
+      {failed.length ? (
+        <details className="skipped-rows" open>
+          <summary>Failed rows ({failed.length})</summary>
+          <ul>
+            {failed.map((row) => (
+              <li key={`${row.worksheet}-${row.row_number}`}>
+                {row.worksheet}, row {row.row_number} ({row.company}): {row.reason}
               </li>
             ))}
           </ul>
@@ -270,7 +281,7 @@ export default function BulkEmailPanel({
                   <textarea
                     id={`bulk-body-${index}`}
                     rows={9}
-                    value={draft.editedBody ?? emailBody(draft)}
+                    value={draft.editedBody ?? composeBody(draft)}
                     disabled={draft.sendStatus === "sent" || draft.sendStatus === "sending"}
                     onChange={(event) => {
                       const editedBody = event.target.value;

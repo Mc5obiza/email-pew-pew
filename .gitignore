@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+backend/client_secret.json
+backend/data/
+__pycache__/
+*.py[cod]
+.github/instruction.md
+frontend/design.md
+node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+backend/*.xlsx

@@ -64,6 +64,21 @@ def test_recognizes_current_french_workbook_headers() -> None:
     assert skipped == []
 
 
+@pytest.mark.unit
+def test_company_description_column_does_not_replace_company_name() -> None:
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.append(["Internship subject", "Company name", "Contact email", "Company description"])
+    sheet.append(["Software", "Example Tech", "contact@example.com", "Builds data tools"])
+    output = BytesIO()
+    workbook.save(output)
+
+    rows, _ = read_internship_rows(output.getvalue())
+
+    assert rows[0]["company"] == "Example Tech"
+    assert "Builds data tools" in rows[0]["company_description"]
+
+
 @pytest.mark.integration
 def test_bulk_route_generates_personalized_drafts_for_filtered_rows(monkeypatch) -> None:
     generated_states = []

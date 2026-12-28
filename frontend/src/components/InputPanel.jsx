@@ -85,7 +85,7 @@ export default function InputPanel({
         />
       </div>
 
-      <button className="primary" onClick={onGenerate} type="button">
+      <button className="primary" onClick={onGenerate} type="button" disabled={status === "loading"}>
         {status === "loading" ? "Generating..." : "Generate email"}
       </button>
 

@@ -6,8 +6,20 @@ from langgraph.graph import END, StateGraph
 
 from .llm import get_llm
 from .models import CompanySummary, EmailOutput, GraphState, MatchSummary, ResumeSummary
-from .prompts import SYSTEM_PROMPT
+from .prompts import (
+    MAX_BODY_WORDS,
+    MIN_BODY_WORDS,
+    SYSTEM_PROMPT,
+    TONE_PROMPT,
+    VALIDATE_PROMPT,
+)
 from .utils import word_count
+
+BANNED_PHRASES = [
+    "I am writing this email to",
+    "Please find attached",
+    "I would like to express my interest",
+]
 
 
 def build_email_graph() -> Any:
@@ -56,6 +68,7 @@ def build_email_graph() -> Any:
             ("system", SYSTEM_PROMPT),
             (
                 "human",
+                "Resume:\n{resume_text}\n\n"
                 "Resume summary: {resume_summary}\n"
                 "Company summary: {company_summary}\n"
                 "Match summary: {match_summary}\n"
@@ -69,12 +82,7 @@ def build_email_graph() -> Any:
 
     tone_prompt = ChatPromptTemplate.from_messages(
         [
-            (
-                "system",
-                "Adjust the email tone to match the company type. Ensure it is at least "
-                "300 words, avoids robotic phrasing, and does not include the full resume text, "
-                "and uses \\n for line breaks inside JSON values. Return the same JSON structure.",
-            ),
+            ("system", TONE_PROMPT),
             ("human", "Company tone: {tone}\n\nEmail draft: {email_draft}"),
         ]
     )
@@ -82,18 +90,16 @@ def build_email_graph() -> Any:
 
     validate_prompt = ChatPromptTemplate.from_messages(
         [
-            (
-                "system",
-                "Validate and fix the email if needed. Ensure it is at least 300 words, "
-                "do not include the full resume text, avoid banned phrases, and stay professional. "
-                "Use \\n for line breaks inside JSON values. Return the same JSON structure.",
-            ),
+            ("system", VALIDATE_PROMPT),
             ("human", "Email draft: {email_draft}"),
         ]
     )
     validate_chain = validate_prompt | llm.with_structured_output(EmailOutput)
 
     def parse_resume(state: GraphState) -> Dict[str, Any]:
+        # Bulk generation passes the summary in so one resume is analyzed only once.
+        if state.get("resume_summary") is not None:
+            return {"resume_summary": state["resume_summary"]}
         result = resume_chain.invoke({"resume_text": state["resume_text"]})
         return {"resume_summary": result}
 
@@ -115,6 +121,7 @@ def build_email_graph() -> Any:
     def draft_email(state: GraphState) -> Dict[str, Any]:
         result = draft_chain.invoke(
             {
+                "resume_text": state["resume_text"],
                 "resume_summary": state["resume_summary"],
                 "company_summary": state["company_summary"],
                 "match_summary": state["match_summary"],
@@ -139,16 +146,23 @@ def build_email_graph() -> Any:
         if email is None:
             raise HTTPException(status_code=500, detail="Email draft missing.")
 
-        banned_phrases = [
-            "I am writing this email to",
-            "Please find attached",
-            "I would like to express my interest",
-        ]
-        needs_fix = any(phrase.lower() in email.body.lower() for phrase in banned_phrases)
-        needs_fix = needs_fix or word_count(email.body) < 300
+        body_words = word_count(email.body)
+        needs_fix = any(phrase.lower() in email.body.lower() for phrase in BANNED_PHRASES)
+        needs_fix = needs_fix or not MIN_BODY_WORDS <= body_words <= MAX_BODY_WORDS
 
         if needs_fix:
-            email = validate_chain.invoke({"email_draft": email})
+            email = validate_chain.invoke(
+                {
+                    "email_draft": email,
+                    "word_count": body_words,
+                    "banned_phrases": "; ".join(BANNED_PHRASES),
+                }
+            )
+
+        # Some models repeat the signature at the end of the body.
+        signature = email.signature.strip()
+        if signature and email.body.rstrip().endswith(signature):
+            email.body = email.body.rstrip().removesuffix(signature).rstrip()
 
         resume_text = (state.get("resume_text") or "").strip()
         if resume_text and resume_text in email.body:

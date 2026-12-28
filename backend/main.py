@@ -1,6 +1,7 @@
+import logging
 import os
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
@@ -18,10 +19,24 @@ from helper.gmail import (
     send_gmail,
 )
 from helper.graph import build_email_graph
-from helper.models import EmailOutput, GenerateEmailRequest,  GraphState
+from helper.models import (
+    EmailOutput,
+    GenerateEmailRequest,
+    GraphState,
+    ResumeSummary,
+    ReviseEmailRequest,
+    RevisedEmail,
+)
 from helper.resume_parser import extract_resume_text
+from helper.revise import revise_email
 from helper.spreadsheet import read_internship_rows
 
+
+logger = logging.getLogger(__name__)
+
+# Repeated failures mean the model provider is down or misconfigured, so stop
+# instead of failing hundreds of rows one by one.
+MAX_CONSECUTIVE_FAILURES = 3
 
 app = FastAPI(title="AI Internship Email Generator")
 frontend_origins = [
@@ -46,8 +61,44 @@ email_graph: Optional[Any] = None
 def _get_email_graph() -> Any:
     global email_graph
     if email_graph is None:
-        email_graph = build_email_graph()
+        try:
+            email_graph = build_email_graph()
+        except ValueError as error:
+            raise HTTPException(status_code=503, detail=str(error)) from error
     return email_graph
+
+
+def _run_email_graph(
+    resume_text: str,
+    company_description: str,
+    sender_name: Optional[str],
+    sender_email: Optional[str],
+    resume_summary: Optional[ResumeSummary] = None,
+) -> Tuple[EmailOutput, Optional[ResumeSummary]]:
+    state: GraphState = {
+        "resume_text": resume_text,
+        "company_description": company_description,
+        "sender_name": sender_name,
+        "sender_email": sender_email,
+        "resume_summary": resume_summary,
+        "company_summary": None,
+        "match_summary": None,
+        "email_draft": None,
+        "email_final": None,
+    }
+    graph = _get_email_graph()
+    try:
+        result = graph.invoke(state)
+    except Exception as error:
+        logger.exception("Email generation failed.")
+        raise HTTPException(
+            status_code=502,
+            detail="The AI model could not generate this email. Try again in a moment.",
+        ) from error
+    email = result.get("email_final")
+    if email is None:
+        raise HTTPException(status_code=500, detail="Email generation failed.")
+    return email, result.get("resume_summary")
 
 
 @app.get("/health")
@@ -86,22 +137,25 @@ def disconnect_gmail_account(request: Request, response: Response) -> Dict[str, 
 
 @app.post("/generate-email", response_model=EmailOutput)
 def generate_email(payload: GenerateEmailRequest) -> EmailOutput:
-    state: GraphState = {
-        "resume_text": payload.resume_text,
-        "company_description": payload.company_description,
-        "sender_name": payload.sender_name,
-        "sender_email": payload.sender_email,
-        "resume_summary": None,
-        "company_summary": None,
-        "match_summary": None,
-        "email_draft": None,
-        "email_final": None,
-    }
-    result = _get_email_graph().invoke(state)
-    email = result.get("email_final")
-    if email is None:
-        raise HTTPException(status_code=500, detail="Email generation failed.")
+    email, _ = _run_email_graph(
+        payload.resume_text,
+        payload.company_description,
+        payload.sender_name,
+        payload.sender_email,
+    )
     return email
+
+
+@app.post("/revise-email", response_model=RevisedEmail)
+def revise_email_draft(payload: ReviseEmailRequest) -> RevisedEmail:
+    try:
+        return revise_email(payload)
+    except Exception as error:
+        logger.exception("Email revision failed.")
+        raise HTTPException(
+            status_code=502,
+            detail="The AI model could not revise this email. Your draft is unchanged.",
+        ) from error
 
 
 @app.post("/generate-email/from-file", response_model=EmailOutput)
@@ -144,39 +198,46 @@ def generate_bulk_emails_from_files(
         )
 
     resume_text = extract_resume_text(resume_file)
+    _get_email_graph()  # Report a missing API key once instead of once per row.
+    resume_summary: Optional[ResumeSummary] = None
     drafts = []
+    failed = []
+    consecutive_failures = 0
     for row in rows:
-        state: GraphState = {
-            "resume_text": resume_text,
-            "company_description": (
-                f"Company: {row['company']}\n"
-                f"Internship subject: {row['internship_subject']}\n"
-                f"Specialty: {row['specialty']}\n"
-                f"Country: {row['country']}\n\n"
-                f"Spreadsheet details:\n{row['company_description']}"
-            ),
-            "sender_name": sender_name,
-            "sender_email": sender_email,
-            "resume_summary": None,
-            "company_summary": None,
-            "match_summary": None,
-            "email_draft": None,
-            "email_final": None,
+        source = {
+            "worksheet": row["worksheet"],
+            "row_number": row["row_number"],
+            "company": row["company"],
+            "internship_subject": row["internship_subject"],
+            "recipient": row["recipient"],
         }
-        result = _get_email_graph().invoke(state)
-        email = result.get("email_final")
-        if email is None:
-            raise HTTPException(
-                status_code=500,
-                detail=f"Email generation failed for {row['company']} (row {row['row_number']}).",
+        if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
+            failed.append({**source, "reason": "Not attempted after repeated failures"})
+            continue
+
+        try:
+            email, resume_summary = _run_email_graph(
+                resume_text,
+                (
+                    f"Company: {row['company']}\n"
+                    f"Internship subject: {row['internship_subject']}\n"
+                    f"Specialty: {row['specialty']}\n"
+                    f"Country: {row['country']}\n\n"
+                    f"Spreadsheet details:\n{row['company_description']}"
+                ),
+                sender_name,
+                sender_email,
+                resume_summary,
             )
+        except HTTPException as error:
+            consecutive_failures += 1
+            failed.append({**source, "reason": error.detail})
+            continue
+
+        consecutive_failures = 0
         drafts.append(
             {
-                "worksheet": row["worksheet"],
-                "row_number": row["row_number"],
-                "company": row["company"],
-                "internship_subject": row["internship_subject"],
-                "recipient": row["recipient"],
+                **source,
                 "subject": email.subject,
                 "greeting": email.greeting,
                 "body": email.body,
@@ -184,4 +245,9 @@ def generate_bulk_emails_from_files(
             }
         )
 
-    return {"drafts": drafts, "skipped": skipped}
+    if failed and not drafts:
+        raise HTTPException(
+            status_code=502,
+            detail="The AI model could not generate any emails. Check the API key, credits, and model, then retry.",
+        )
+    return {"drafts": drafts, "skipped": skipped, "failed": failed}

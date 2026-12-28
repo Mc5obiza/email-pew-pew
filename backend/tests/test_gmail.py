@@ -15,7 +15,7 @@ from google.oauth2.credentials import Credentials
 from oauthlib.oauth2.rfc6749.errors import InvalidGrantError
 import pytest
 
-from helper.gmail import _db_connection, _fernet
+from helper.gmail import MAX_ATTACHMENT_BYTES, _db_connection, _fernet
 from main import app
 
 
@@ -275,6 +275,64 @@ class GmailRoutesTests(unittest.TestCase):
         self.assertEqual(parsed_message["To"], "recipient@example.com")
         self.assertEqual(parsed_message["Subject"], "Internship application")
         self.assertEqual(parsed_message.get_content(), "Hello from the draft.\n")
+
+    def _send_with_attachment(self, attachment: dict):
+        self.client.get("/auth/gmail/status")
+        credentials = Mock(expired=False, valid=True)
+        gmail_service = Mock()
+        send = gmail_service.users.return_value.messages.return_value.send
+        send.return_value.execute.return_value = {"id": "gmail-message-id"}
+        with (
+            patch(
+                "helper.gmail._load_credentials",
+                return_value=(credentials, "sender@example.com"),
+            ),
+            patch("helper.gmail.build", return_value=gmail_service),
+        ):
+            response = self.client.post(
+                "/auth/gmail/send",
+                json={
+                    "recipient": "recipient@example.com",
+                    "subject": "Internship application",
+                    "body": "Hello from the draft.",
+                    "attachment": attachment,
+                },
+            )
+        return response, send
+
+    def test_send_attaches_resume(self) -> None:
+        response, send = self._send_with_attachment(
+            {
+                "filename": "résumé.pdf",
+                "content_base64": base64.b64encode(b"%PDF-1.4 resume").decode(),
+            }
+        )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        raw = base64.urlsafe_b64decode(send.call_args.kwargs["body"]["raw"])
+        message = BytesParser(policy=policy.default).parsebytes(raw)
+        attachments = list(message.iter_attachments())
+        self.assertEqual(len(attachments), 1)
+        self.assertEqual(attachments[0].get_filename(), "résumé.pdf")
+        self.assertEqual(attachments[0].get_content_type(), "application/pdf")
+        self.assertEqual(attachments[0].get_content(), b"%PDF-1.4 resume")
+        self.assertEqual(
+            message.get_body().get_content().strip(), "Hello from the draft."
+        )
+
+    def test_invalid_attachments_are_rejected_without_sending(self) -> None:
+        valid = base64.b64encode(b"resume").decode()
+        too_large = base64.b64encode(b"x" * (MAX_ATTACHMENT_BYTES + 1)).decode()
+        cases = [
+            ({"filename": "resume.pdf", "content_base64": "not base64!"}, 422),
+            ({"filename": "resume.pdf\r\nBcc: x@example.com", "content_base64": valid}, 422),
+            ({"filename": "resume.pdf", "content_base64": too_large}, 413),
+        ]
+        for attachment, expected_status in cases:
+            with self.subTest(expected_status=expected_status):
+                response, send = self._send_with_attachment(attachment)
+                self.assertEqual(response.status_code, expected_status)
+                send.assert_not_called()
 
     def test_disconnect_removes_saved_account(self) -> None:
         self.client.get("/auth/gmail/status")

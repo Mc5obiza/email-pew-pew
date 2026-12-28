@@ -1,13 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import EmailPanel from "./components/EmailPanel";
 import BulkEmailPanel from "./components/BulkEmailPanel";
 import InputPanel from "./components/InputPanel";
 import Topbar from "./components/Topbar";
-
-const API_BASE =
-  import.meta.env.VITE_API_BASE ||
-  `${window.location.protocol}//${window.location.hostname}:8000`;
+import { API_BASE, composeBody, readJson, sendWithGmail } from "./api";
 
 const toneOptions = [
   "Startup",
@@ -33,13 +30,15 @@ export default function App() {
   const [gmailMessage, setGmailMessage] = useState("");
   const [gmailMessageType, setGmailMessageType] = useState("success");
   const [sendStatus, setSendStatus] = useState("idle");
+  const [attachResume, setAttachResume] = useState(true);
+  const [revising, setRevising] = useState("");
+  const [reviseError, setReviseError] = useState("");
   const [theme, setTheme] = useState(() =>
     window.matchMedia("(prefers-color-scheme: dark)").matches
       ? "dark"
       : "light"
   );
 
-  const editorRef = useRef(null);
   const accent = useMemo(() => (theme === "dark" ? "#7ab0ff" : "#2b5fd9"), [theme]);
 
   useEffect(() => {
@@ -88,13 +87,6 @@ export default function App() {
     });
   }, []);
 
-  useEffect(() => {
-    if (!editorRef.current) {
-      return;
-    }
-    editorRef.current.innerText = body;
-  }, [body]);
-
   const handleFileChange = (file) => {
     setResumeFile(file);
   };
@@ -139,24 +131,37 @@ export default function App() {
         body: form
       });
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(errorText || "Generation failed.");
-      }
-
-      const data = await response.json();
-      const nextSubject = data.subject || "";
-      const nextBody = [data.greeting, "", data.body, "", data.signature]
-        .filter(Boolean)
-        .join("\n")
-        .trim();
-
-      setSubject(nextSubject);
-      setBody(nextBody);
+      const data = await readJson(response, "Generation failed.");
+      setSubject(data.subject || "");
+      setBody(composeBody(data));
+      setReviseError("");
       setStatus("success");
     } catch (error) {
       setStatus("error");
       setMessage(error.message || "Something went wrong.");
+    }
+  };
+
+  const handleRevise = async (action) => {
+    setRevising(action);
+    setReviseError("");
+    try {
+      const response = await fetch(`${API_BASE}/revise-email`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, subject, body, tone })
+      });
+      const data = await readJson(response, "Could not revise the email. Your draft is unchanged.");
+      setSubject(data.subject || subject);
+      setBody(data.body || body);
+    } catch (error) {
+      setReviseError(
+        error instanceof TypeError
+          ? "Could not reach the server. Your draft is unchanged."
+          : error.message
+      );
+    } finally {
+      setRevising("");
     }
   };
 
@@ -224,20 +229,12 @@ export default function App() {
 
     setSendStatus("sending");
     try {
-      const response = await fetch(`${API_BASE}/auth/gmail/send`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          recipient: recipientEmail.trim(),
-          subject: subject.trim(),
-          body: body.trim()
-        })
+      await sendWithGmail({
+        recipient: recipientEmail.trim(),
+        subject: subject.trim(),
+        body: body.trim(),
+        attachment: attachResume ? resumeFile : null
       });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.detail || "Gmail could not send this message.");
-      }
       setSendStatus("success");
       setGmailMessageType("success");
       setGmailMessage("Email sent successfully with Gmail.");
@@ -255,12 +252,6 @@ export default function App() {
   const toggleTheme = () => {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   };
-
-  const handleEditorInput = (event) => {
-    setBody(event.currentTarget.innerText);
-  };
-
-  const noop = () => {};
 
   return (
     <div className="app" style={{ "--accent": accent }}>
@@ -289,12 +280,17 @@ export default function App() {
           onSubjectChange={setSubject}
           recipientEmail={recipientEmail}
           onRecipientEmailChange={setRecipientEmail}
-          editorRef={editorRef}
-          onEditorInput={handleEditorInput}
-          onImproveWording={noop}
-          onMakeConcise={noop}
-          onAdaptTone={noop}
-          onRegenerate={noop}
+          body={body}
+          onBodyChange={setBody}
+          tone={tone}
+          onRevise={handleRevise}
+          revising={revising}
+          reviseError={reviseError}
+          onRegenerate={handleGenerate}
+          generating={status === "loading"}
+          resumeFile={resumeFile}
+          attachResume={attachResume}
+          onAttachResumeChange={setAttachResume}
           onSend={handleSend}
           gmailStatus={gmailStatus}
           gmailEmail={gmailEmail}
@@ -310,6 +306,8 @@ export default function App() {
         senderName={senderName}
         senderEmail={senderEmail}
         gmailStatus={gmailStatus}
+        attachResume={attachResume}
+        onAttachResumeChange={setAttachResume}
       />
     </div>
   );

@@ -1,9 +1,11 @@
 import base64
+import binascii
 from contextlib import contextmanager
 import hashlib
 import hmac
 import json
 import logging
+import mimetypes
 import os
 import re
 import secrets
@@ -39,12 +41,21 @@ SESSION_COOKIE = "gmail_session"
 SESSION_MAX_AGE = 60 * 60 * 24 * 30
 CLIENT_SECRETS_PATH = Path(__file__).resolve().parents[1] / "client_secret.json"
 _OAUTH_TRANSPORT_LOCK = threading.Lock()
+# Base64 encoding happens twice (MIME, then the Gmail "raw" field), so 2.5 MB of
+# attachment becomes about 4.5 MB on the wire.
+MAX_ATTACHMENT_BYTES = 2_500_000
+
+
+class EmailAttachment(BaseModel):
+    filename: str = Field(min_length=1, max_length=255)
+    content_base64: str = Field(min_length=1)
 
 
 class SendEmailRequest(BaseModel):
     recipient: str = Field(min_length=3, max_length=320)
     subject: str = Field(min_length=1, max_length=998)
     body: str = Field(min_length=1, max_length=100_000)
+    attachment: Optional[EmailAttachment] = None
 
 
 def _required_setting(name: str) -> str:
@@ -407,6 +418,27 @@ def _save_credentials(session_id: str, credentials: Credentials) -> None:
         )
 
 
+def _add_attachment(message: EmailMessage, attachment: EmailAttachment) -> None:
+    if not attachment.filename.isprintable():
+        raise HTTPException(status_code=422, detail="The attachment file name is invalid.")
+    try:
+        content = base64.b64decode(attachment.content_base64, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise HTTPException(
+            status_code=422, detail="The attachment could not be read."
+        ) from exc
+    if len(content) > MAX_ATTACHMENT_BYTES:
+        raise HTTPException(
+            status_code=413, detail="The attachment is too large. The limit is 2.5 MB."
+        )
+
+    content_type = mimetypes.guess_type(attachment.filename)[0] or "application/octet-stream"
+    maintype, subtype = content_type.split("/", 1)
+    message.add_attachment(
+        content, maintype=maintype, subtype=subtype, filename=attachment.filename
+    )
+
+
 def send_gmail(request: Request, payload: SendEmailRequest) -> dict:
     session_id = _require_session(request)
     recipient = payload.recipient.strip()
@@ -433,6 +465,8 @@ def send_gmail(request: Request, payload: SendEmailRequest) -> dict:
         message["From"] = sender
         message["Subject"] = payload.subject.strip()
         message.set_content(payload.body)
+        if payload.attachment is not None:
+            _add_attachment(message, payload.attachment)
         raw_message = base64.urlsafe_b64encode(message.as_bytes()).decode()
         result = (
             build("gmail", "v1", credentials=credentials, cache_discovery=False)

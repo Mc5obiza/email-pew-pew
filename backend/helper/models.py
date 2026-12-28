@@ -1,4 +1,4 @@
-from typing import List, Optional, TypedDict
+from typing import List, Literal, Optional, TypedDict
 
 from pydantic import BaseModel, Field
 
@@ -38,6 +38,18 @@ class GenerateEmailRequest(BaseModel):
     company_description: str
     sender_name: Optional[str] = None
     sender_email: Optional[str] = None
+
+
+class ReviseEmailRequest(BaseModel):
+    action: Literal["improve", "concise", "tone"]
+    subject: str = Field(default="", max_length=998)
+    body: str = Field(min_length=1, max_length=20_000)
+    tone: str = Field(default="Formal", max_length=50)
+
+
+class RevisedEmail(BaseModel):
+    subject: str
+    body: str
 
 
 class GraphState(TypedDict):

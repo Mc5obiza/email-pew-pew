@@ -1,14 +1,21 @@
+import AttachResumeToggle from "./AttachResumeToggle";
+
 export default function EmailPanel({
   subject,
   onSubjectChange,
   recipientEmail,
   onRecipientEmailChange,
-  editorRef,
-  onEditorInput,
-  onImproveWording,
-  onMakeConcise,
-  onAdaptTone,
+  body,
+  onBodyChange,
+  tone,
+  onRevise,
+  revising,
+  reviseError,
   onRegenerate,
+  generating,
+  resumeFile,
+  attachResume,
+  onAttachResumeChange,
   onSend,
   gmailStatus,
   gmailEmail,
@@ -18,6 +25,13 @@ export default function EmailPanel({
   onConnectGmail,
   onDisconnectGmail
 }) {
+  const busy = generating || Boolean(revising) || sendStatus === "sending";
+  const reviseActions = [
+    ["improve", "Improve wording"],
+    ["concise", "Make concise"],
+    ["tone", `Adapt tone: ${tone}`]
+  ];
+
   return (
     <section className="panel panel-large">
       <div className="panel-header">
@@ -43,39 +57,49 @@ export default function EmailPanel({
           type="text"
           placeholder="Subject line"
           value={subject}
+          readOnly={busy}
           onChange={(event) => onSubjectChange(event.target.value)}
         />
       </div>
 
       <div className="editor-toolbar">
-        <button className="ghost" type="button" onClick={onImproveWording}>
-          Improve wording
-        </button>
-        <button className="ghost" type="button" onClick={onMakeConcise}>
-          Make concise
-        </button>
-        <button className="ghost" type="button" onClick={onAdaptTone}>
-          Adapt tone
-        </button>
+        {reviseActions.map(([action, label]) => (
+          <button
+            key={action}
+            className="ghost"
+            type="button"
+            onClick={() => onRevise(action)}
+            disabled={busy || !body.trim()}
+          >
+            {revising === action ? "Working..." : label}
+          </button>
+        ))}
       </div>
+      {reviseError ? <p className="message error" role="alert">{reviseError}</p> : null}
 
-      <div
-        ref={editorRef}
+      <textarea
         className="editor"
-        contentEditable
-        suppressContentEditableWarning
-        onInput={onEditorInput}
+        aria-label="Email body"
+        value={body}
+        readOnly={busy}
+        onChange={(event) => onBodyChange(event.target.value)}
+      />
+
+      <AttachResumeToggle
+        resumeFile={resumeFile}
+        checked={attachResume}
+        onChange={onAttachResumeChange}
       />
 
       <div className="actions">
-        <button className="ghost" type="button" onClick={onRegenerate}>
-          Regenerate
+        <button className="ghost" type="button" onClick={onRegenerate} disabled={busy}>
+          {generating ? "Generating..." : "Regenerate"}
         </button>
         <button
           className="primary"
           type="button"
           onClick={onSend}
-          disabled={sendStatus === "sending" || gmailStatus !== "connected"}
+          disabled={busy || gmailStatus !== "connected"}
         >
           {sendStatus === "sending" ? "Sending..." : "Send with Gmail"}
         </button>

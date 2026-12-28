@@ -1,8 +1,8 @@
 from io import BytesIO
 
 import pytest
+from docx import Document
 from fastapi import HTTPException, UploadFile
-import pytest
 
 from helper.resume_parser import extract_resume_text
 
@@ -27,3 +27,15 @@ def test_rejects_empty_resume() -> None:
 
     assert error.value.status_code == 400
     assert error.value.detail == "Empty resume file uploaded."
+
+
+def test_extracts_docx_resume() -> None:
+    document = Document()
+    document.add_paragraph("Python developer")
+    content = BytesIO()
+    document.save(content)
+    content.seek(0)
+
+    text = extract_resume_text(UploadFile(filename="resume.docx", file=content))
+
+    assert "Python developer" in text

@@ -28,7 +28,9 @@ def _header_columns(values: Tuple[Any, ...]) -> Optional[Dict[str, int]]:
             indexes["country"] = index
         elif "specialite" in header or "specialty" in header or "field" == header:
             indexes["specialty"] = index
-        elif any(term in header for term in ("societe", "entreprise", "company", "employeur")):
+        elif "description" not in header and any(
+            term in header for term in ("societe", "entreprise", "company", "employeur")
+        ):
             indexes["company"] = index
 
     if all(name in indexes for name in ("subject", "company", "email")):

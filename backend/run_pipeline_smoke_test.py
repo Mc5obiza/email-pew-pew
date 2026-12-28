@@ -1,4 +1,3 @@
-import os
 import sys
 from pathlib import Path
 
@@ -8,12 +7,13 @@ from dotenv import load_dotenv
 def main() -> int:
     backend_dir = Path(__file__).resolve().parent
     load_dotenv(backend_dir / ".env")
-    if not (os.getenv("OPENROUTER_API_KEY") or os.getenv("OPENAI_API_KEY")):
-        print(
-            "Set OPENROUTER_API_KEY (or OPENAI_API_KEY) in the environment "
-            "or backend/.env to run the live LLM smoke test.",
-            file=sys.stderr,
-        )
+
+    from helper.llm import get_llm
+
+    try:
+        get_llm()
+    except ValueError as error:
+        print(f"{error} Use the environment or backend/.env.", file=sys.stderr)
         return 2
 
     from fastapi.testclient import TestClient
@@ -54,13 +54,15 @@ def main() -> int:
     result = response.json()
     drafts = result["drafts"]
     skipped = result["skipped"]
+    failed = result["failed"]
     print(f"Generated drafts: {len(drafts)}")
     print(f"Skipped rows: {len(skipped)}")
+    print(f"Failed rows: {len(failed)}")
     for draft in drafts:
         print(f"- {draft['company']}: {draft['subject']}")
 
-    if len(drafts) != 10 or skipped:
-        print("Expected 10 generated drafts and no skipped rows.", file=sys.stderr)
+    if len(drafts) != 10 or skipped or failed:
+        print("Expected 10 generated drafts and no skipped or failed rows.", file=sys.stderr)
         return 1
     return 0
 

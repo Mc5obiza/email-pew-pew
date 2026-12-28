@@ -299,6 +299,20 @@ textarea {
   white-space: pre-wrap;
 }
 
+.attach-toggle {
+  align-items: center;
+  display: flex;
+  font-size: 0.9rem;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+
+.attach-toggle input {
+  accent-color: var(--accent);
+  margin: 0;
+  width: auto;
+}
+
 .editor:focus {
   outline: none;
   border-color: var(--accent);
