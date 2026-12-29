@@ -103,8 +103,10 @@ def test_repeated_failures_stop_the_job_and_retry_all_resumes_it() -> None:
 def test_stop_cancels_waiting_rows_but_keeps_running_ones() -> None:
     release = threading.Event()
     started = threading.Event()
+    running = []  # Any worker can start first, so row 0 is not always among these.
 
     def generate(row, summary):
+        running.append(row["row_number"] - 1)
         started.set()
         release.wait(3)
         return _email(row, summary)
@@ -115,7 +117,7 @@ def test_stop_cancels_waiting_rows_but_keeps_running_ones() -> None:
     release.set()
     rows = _wait(job)
 
-    assert rows[0]["status"] == "done"
+    assert all(rows[index]["status"] == "done" for index in running)
     assert rows[-1]["error"] == jobs.STOPPED_MESSAGE
 
 
