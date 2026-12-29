@@ -1,3 +1,5 @@
+from typing import cast
+
 from langchain_core.prompts import ChatPromptTemplate
 
 from .llm import get_llm
@@ -20,10 +22,11 @@ def revise_email(payload: ReviseEmailRequest) -> RevisedEmail:
         ]
     )
     chain = prompt | get_llm().with_structured_output(RevisedEmail)
-    return chain.invoke(
+    revised = chain.invoke(
         {
             "instruction": INSTRUCTIONS[payload.action].format(tone=payload.tone),
             "subject": payload.subject,
             "body": payload.body,
         }
     )
+    return cast(RevisedEmail, revised)

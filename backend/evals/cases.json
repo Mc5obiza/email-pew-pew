@@ -1,0 +1,196 @@
+{
+  "resumes": {
+    "backend_student": "Lina Haddad\nComputer science student, 3rd year\nBuilt a REST API with Python and FastAPI for a campus lost-and-found app used by about 200 students\nWrote unit tests with pytest for the same app\nHelped migrate a small PostgreSQL database during a 2-month internship at a local web agency\nFamiliar with Docker and Git\nCoursework in operating systems and databases\nSpeaks Arabic, French, and English",
+    "ml_student": "Omar Reyes\nMaster's student in data science\nTrained a random forest model to predict house prices in a Kaggle competition, finishing in the top 30%\nPrototyped a sentiment classifier for product reviews with scikit-learn as a course project\nBuilt a Streamlit demo for the sentiment classifier\nBasic knowledge of PyTorch from an online course\nTeaching assistant for an introductory statistics class\nComfortable with pandas, NumPy, and SQL",
+    "biologist": "Amina Kessler\nBachelor's student in biology, final year\nPerformed PCR and gel electrophoresis in a 6-week lab placement\nAnalyzed plant growth data in R for a final-year project on drought stress\nAssisted a PhD student with cell culture maintenance\nPresented a poster at the university science day\nCertified in basic laboratory safety\nInterested in molecular biology and agriculture",
+    "civil_engineer": "Tomas Lindqvist\nCivil engineering student, 4th year\nDesigned a reinforced concrete footbridge in AutoCAD for a team project of 5 people\nCompleted a 1-month site internship observing road works and writing daily reports\nUsed SAP2000 in a structural analysis course\nCaptain of the faculty football team\nBasic Python for spreadsheets automation\nWorking knowledge of Eurocode 2",
+    "marketing": "Sofia Marin\nMarketing student, 2nd year\nManaged the Instagram account of a student association, growing it from 400 to 1,100 followers in one year\nDesigned event posters in Canva\nWrote four blog posts for a local bakery's website\nTook part in a market research project with 60 survey responses\nBeginner knowledge of Google Analytics\nWorked part-time as a cashier for 1 year",
+    "embedded": "Kenji Okafor\nElectrical engineering student, 3rd year\nBuilt a line-following robot with an Arduino and infrared sensors\nProgrammed an STM32 board in C to read temperature data for a lab course\nDesigned a two-layer PCB in KiCad for a personal clock project\nMember of the university robotics club, helping newcomers with soldering\nUnderstands I2C and SPI communication\nIntermediate MATLAB",
+    "frontend": "Maya Fontaine\nSelf-taught web developer and first-year computing student\nBuilt a recipe search website with React and a public API\nRedesigned the website of a neighborhood library as a volunteer, using HTML and CSS\nImproved the library site's Lighthouse accessibility score from 71 to 94\nLearning TypeScript\nCompleted an online course on responsive design\nUses Figma for simple mockups",
+    "finance": "Daniel Osei\nFinance student, 3rd year\nBuilt a discounted cash flow model in Excel for a university case competition, reaching the semi-final\nCompleted a 3-month internship in the accounts payable team of a logistics company, processing invoices\nMember of the student investment club\nPassed an introductory course in financial accounting with 16 out of 20\nBasic SQL\nFluent in English and French",
+    "cybersecurity": "Ines Carvalho\nNetworks and security student, 2nd year\nCompletes beginner challenges on TryHackMe\nConfigured a home lab with pfSense and two virtual machines\nWrote a Python script that checks log files for repeated failed logins\nPresented phishing awareness tips to 25 classmates\nStudying for the CompTIA Security+ exam\nFamiliar with Wireshark and Linux",
+    "sparse": "Yusuf Brandt\nFirst-year computer science student\nLearning Java at university\nMade a tic-tac-toe game in Java\nWorked as a summer camp assistant\nInterested in software development"
+  },
+  "cases": [
+    {
+      "id": "backend_student-strong",
+      "resume": "backend_student",
+      "fit": "strong",
+      "company": "Company: Parcelwise\nInternship subject: Backend intern\nParcelwise is a startup that builds delivery-tracking APIs in Python. You will add endpoints to our FastAPI services, write tests, and work with PostgreSQL."
+    },
+    {
+      "id": "backend_student-partial",
+      "resume": "backend_student",
+      "fit": "partial",
+      "company": "Company: Nordic Ledger\nInternship subject: Platform engineering intern\nWe run payment services for banks. We look for experience with Kubernetes, Terraform, and monitoring in production, plus solid Python."
+    },
+    {
+      "id": "backend_student-weak",
+      "resume": "backend_student",
+      "fit": "weak",
+      "company": "Company: Pixel Forge Games\nInternship subject: Gameplay programming intern\nWe make 3D action games in C++ and Unreal Engine. Ideal candidates have shipped a game and know graphics programming."
+    },
+    {
+      "id": "ml_student-strong",
+      "resume": "ml_student",
+      "fit": "strong",
+      "company": "Company: Reviewlens\nInternship subject: NLP intern\nReviewlens helps shops understand customer reviews. You will improve text classifiers and build small demos for clients in Python."
+    },
+    {
+      "id": "ml_student-partial",
+      "resume": "ml_student",
+      "fit": "partial",
+      "company": "Company: Visionary Health\nInternship subject: Deep learning intern\nWe train convolutional networks on medical images. We need strong PyTorch skills, GPU training experience, and publications are a plus."
+    },
+    {
+      "id": "ml_student-weak",
+      "resume": "ml_student",
+      "fit": "weak",
+      "company": "Company: Atlas Data Warehouse\nInternship subject: Data engineering intern\nYou will operate Spark and Airflow pipelines that process 5 TB per day on AWS. Experience with Scala is expected."
+    },
+    {
+      "id": "biologist-strong",
+      "resume": "biologist",
+      "fit": "strong",
+      "company": "Company: Greenroot Research\nInternship subject: Plant biology intern\nWe study how crops respond to drought. You will run PCR assays and analyze growth data in R."
+    },
+    {
+      "id": "biologist-partial",
+      "resume": "biologist",
+      "fit": "partial",
+      "company": "Company: Helix Therapeutics\nInternship subject: Cell biology intern\nWe develop cancer treatments. We look for experience with CRISPR, flow cytometry, and independent cell culture work."
+    },
+    {
+      "id": "biologist-weak",
+      "resume": "biologist",
+      "fit": "weak",
+      "company": "Company: Genome Cloud\nInternship subject: Bioinformatics intern\nYou will build Nextflow pipelines in Python and analyze whole-genome sequencing data on a Linux cluster."
+    },
+    {
+      "id": "civil_engineer-strong",
+      "resume": "civil_engineer",
+      "fit": "strong",
+      "company": "Company: Brovik Structures\nInternship subject: Structural design intern\nOur office designs small bridges. You will draw in AutoCAD and check reinforced concrete elements against Eurocode 2."
+    },
+    {
+      "id": "civil_engineer-partial",
+      "resume": "civil_engineer",
+      "fit": "partial",
+      "company": "Company: Terra Infrastructure\nInternship subject: Site management intern\nYou will coordinate subcontractors, track budgets, and run safety meetings on a 12 million euro highway project."
+    },
+    {
+      "id": "civil_engineer-weak",
+      "resume": "civil_engineer",
+      "fit": "weak",
+      "company": "Company: BuildSense\nInternship subject: BIM automation intern\nWe automate Revit with C# plugins and Dynamo scripts. Candidates should have published at least one plugin."
+    },
+    {
+      "id": "marketing-strong",
+      "resume": "marketing",
+      "fit": "strong",
+      "company": "Company: Olive & Oak\nInternship subject: Social media intern\nWe are a small food brand. You will plan Instagram posts, design visuals, and write short blog articles."
+    },
+    {
+      "id": "marketing-partial",
+      "resume": "marketing",
+      "fit": "partial",
+      "company": "Company: Clickstream Agency\nInternship subject: Performance marketing intern\nYou will manage Google Ads budgets, build Looker dashboards, and optimize conversion rates. Google Ads certification preferred."
+    },
+    {
+      "id": "marketing-weak",
+      "resume": "marketing",
+      "fit": "weak",
+      "company": "Company: Orion Enterprise Software\nInternship subject: Product marketing intern\nYou will write technical white papers for IT directors and run webinars for our B2B cloud platform."
+    },
+    {
+      "id": "embedded-strong",
+      "resume": "embedded",
+      "fit": "strong",
+      "company": "Company: Tidal Robotics\nInternship subject: Embedded software intern\nWe build small underwater robots. You will program STM32 boards in C and read sensors over I2C."
+    },
+    {
+      "id": "embedded-partial",
+      "resume": "embedded",
+      "fit": "partial",
+      "company": "Company: Voltaic Motors\nInternship subject: Automotive firmware intern\nWe develop battery controllers. We need experience with CAN bus, AUTOSAR, and FreeRTOS in production vehicles."
+    },
+    {
+      "id": "embedded-weak",
+      "resume": "embedded",
+      "fit": "weak",
+      "company": "Company: SignalWave\nInternship subject: RF engineering intern\nYou will design antennas in HFSS and measure 5G modules in an anechoic chamber."
+    },
+    {
+      "id": "frontend-strong",
+      "resume": "frontend",
+      "fit": "strong",
+      "company": "Company: Openshelf\nInternship subject: Frontend intern\nOpenshelf builds websites for public libraries in React, with a strong focus on accessibility."
+    },
+    {
+      "id": "frontend-partial",
+      "resume": "frontend",
+      "fit": "partial",
+      "company": "Company: Finpanel\nInternship subject: Frontend engineering intern\nOur trading dashboard is written in TypeScript, Next.js, and GraphQL and serves 50,000 users. We value experience with large codebases."
+    },
+    {
+      "id": "frontend-weak",
+      "resume": "frontend",
+      "fit": "weak",
+      "company": "Company: Quantum Mobile\nInternship subject: iOS intern\nYou will build native iOS features in Swift and publish them to the App Store."
+    },
+    {
+      "id": "finance-strong",
+      "resume": "finance",
+      "fit": "strong",
+      "company": "Company: Harbor Valuation\nInternship subject: Corporate finance intern\nWe value small companies. You will build discounted cash flow models in Excel and prepare client summaries."
+    },
+    {
+      "id": "finance-partial",
+      "resume": "finance",
+      "fit": "partial",
+      "company": "Company: Meridian Capital\nInternship subject: Investment analyst intern\nWe look for Bloomberg Terminal experience, CFA Level I progress, and a track record of managing a portfolio."
+    },
+    {
+      "id": "finance-weak",
+      "resume": "finance",
+      "fit": "weak",
+      "company": "Company: Algotrade Labs\nInternship subject: Quantitative research intern\nYou will write trading strategies in C++ and Python and need a strong background in stochastic calculus."
+    },
+    {
+      "id": "cybersecurity-strong",
+      "resume": "cybersecurity",
+      "fit": "strong",
+      "company": "Company: Sentinel Desk\nInternship subject: Security operations intern\nYou will review alerts, analyze log files, and help write security awareness material for customers."
+    },
+    {
+      "id": "cybersecurity-partial",
+      "resume": "cybersecurity",
+      "fit": "partial",
+      "company": "Company: Redline Offensive\nInternship subject: Penetration testing intern\nWe test web applications for banks. OSCP certification and experience with real client engagements are preferred."
+    },
+    {
+      "id": "cybersecurity-weak",
+      "resume": "cybersecurity",
+      "fit": "weak",
+      "company": "Company: CryptoGuard Research\nInternship subject: Cryptography intern\nYou will formally verify cryptographic protocols in Coq and contribute to published papers."
+    },
+    {
+      "id": "sparse-strong",
+      "resume": "sparse",
+      "fit": "strong",
+      "company": "Company: Campus Apps\nInternship subject: Junior Java intern\nWe welcome beginners. You will fix small bugs in a Java application with a mentor."
+    },
+    {
+      "id": "sparse-partial",
+      "resume": "sparse",
+      "fit": "partial",
+      "company": "Company: Streamline Retail\nInternship subject: Backend intern\nWe build Spring Boot microservices and expect experience with REST APIs, SQL, and teamwork on real projects."
+    },
+    {
+      "id": "sparse-weak",
+      "resume": "sparse",
+      "fit": "weak",
+      "company": "Company: Neuron AI\nInternship subject: Machine learning intern\nYou will fine-tune large language models. We expect Python, PyTorch, and a portfolio of AI projects."
+    }
+  ]
+}

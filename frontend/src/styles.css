@@ -11,6 +11,9 @@
   --shadow: 0 22px 60px rgba(11, 15, 22, 0.08);
   --accent: #2b5fd9;
   --accent-soft: rgba(43, 95, 217, 0.12);
+  --success: #2c7a4f;
+  --warning: #96590a;
+  --danger: #b83a3a;
 }
 
 :root[data-theme="dark"] {
@@ -21,6 +24,9 @@
   --border: rgba(226, 232, 240, 0.14);
   --shadow: 0 24px 80px rgba(4, 8, 14, 0.45);
   --accent-soft: rgba(122, 176, 255, 0.18);
+  --success: #6cc393;
+  --warning: #e5ad57;
+  --danger: #ef8686;
 }
 
 * {
@@ -154,6 +160,24 @@ body::after {
   gap: 10px;
 }
 
+.example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.example .hint {
+  margin: 0;
+  flex: 1 1 180px;
+}
+
+.example .ghost {
+  flex-shrink: 0;
+}
+
+.field-title,
 .field label {
   font-weight: 600;
   font-size: 0.9rem;
@@ -273,11 +297,18 @@ textarea {
 }
 
 .message.error {
-  color: #d45d5d;
+  color: var(--danger);
 }
 
-.message.success {
-  color: #4e9c70;
+.message.success,
+.claims-summary.ok {
+  color: var(--success);
+}
+
+.message.warning,
+.claims-summary.warning,
+.draft-status.warning {
+  color: var(--warning);
 }
 
 .editor-toolbar {
@@ -297,6 +328,102 @@ textarea {
   background: rgba(255, 255, 255, 0.02);
   transition: border 0.2s ease, box-shadow 0.2s ease;
   white-space: pre-wrap;
+}
+
+.claim-check {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.claim-check-header,
+.bulk-send-bar,
+.bulk-progress {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.claim-check h3 {
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+.claims-summary {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+
+.claims ul {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.claim {
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.claim p {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.claim-status {
+  color: var(--success);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.claim.unsupported .claim-status,
+.claim.unchecked .claim-status {
+  color: var(--warning);
+}
+
+.claim .claim-problem {
+  color: var(--warning);
+}
+
+.claim blockquote {
+  background: var(--accent-soft);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+  padding: 6px 10px;
+}
+
+.bulk-progress progress {
+  accent-color: var(--accent);
+  flex: 1;
+  min-width: 160px;
+}
+
+.bulk-row {
+  align-items: flex-start;
+  display: flex;
+  gap: 12px;
+}
+
+.bulk-row > input {
+  accent-color: var(--accent);
+  margin-top: 18px;
+  width: auto;
+}
+
+.bulk-row > .bulk-draft {
+  flex: 1;
+  min-width: 0;
 }
 
 .attach-toggle {
@@ -362,43 +489,10 @@ textarea {
   gap: 18px;
 }
 
-.bulk-modes {
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0;
-  padding: 16px;
-}
-
-.bulk-modes legend {
-  font-size: 0.9rem;
-  font-weight: 600;
-  padding: 0 6px;
-}
-
-.bulk-modes label {
-  align-items: center;
-  display: flex;
-  gap: 10px;
-  font-size: 0.9rem;
-}
-
-.bulk-modes input {
-  accent-color: var(--accent);
-  margin: 0;
-  width: auto;
-}
-
 .bulk-drafts {
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-.bulk-drafts h3 {
-  margin: 8px 0 0;
 }
 
 .bulk-draft,
@@ -421,16 +515,16 @@ textarea {
 .draft-status {
   color: var(--muted);
   font-size: 0.82rem;
-  text-transform: capitalize;
   white-space: nowrap;
 }
 
 .draft-status.sent {
-  color: #4e9c70;
+  color: var(--success);
 }
 
-.draft-status.error {
-  color: #d45d5d;
+.draft-status.error,
+.draft-status.duplicate {
+  color: var(--danger);
 }
 
 .bulk-draft-content {

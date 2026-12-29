@@ -4,7 +4,8 @@ import EmailPanel from "./components/EmailPanel";
 import BulkEmailPanel from "./components/BulkEmailPanel";
 import InputPanel from "./components/InputPanel";
 import Topbar from "./components/Topbar";
-import { API_BASE, composeBody, readJson, sendWithGmail } from "./api";
+import { API_BASE, checkClaims, composeBody, readJson, sendWithGmail } from "./api";
+import { exampleInputs } from "./example";
 
 const toneOptions = [
   "Startup",
@@ -25,6 +26,7 @@ export default function App() {
   const [recipientEmail, setRecipientEmail] = useState("");
   const [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("");
+  // "demo" means the server has switched Gmail off for the public demo.
   const [gmailStatus, setGmailStatus] = useState("loading");
   const [gmailEmail, setGmailEmail] = useState("");
   const [gmailMessage, setGmailMessage] = useState("");
@@ -33,6 +35,10 @@ export default function App() {
   const [attachResume, setAttachResume] = useState(true);
   const [revising, setRevising] = useState("");
   const [reviseError, setReviseError] = useState("");
+  // The review belongs to one exact text, so an edited draft is shown as out of date.
+  const [review, setReview] = useState(null);
+  const [checking, setChecking] = useState(false);
+  const [isDuplicate, setIsDuplicate] = useState(false);
   const [theme, setTheme] = useState(() =>
     window.matchMedia("(prefers-color-scheme: dark)").matches
       ? "dark"
@@ -46,6 +52,11 @@ export default function App() {
   }, [theme]);
 
   const refreshGmailStatus = async () => {
+    const config = await readJson(await fetch(`${API_BASE}/config`), "Could not reach the server.");
+    if (config.demo) {
+      setGmailStatus("demo");
+      return;
+    }
     const response = await fetch(`${API_BASE}/auth/gmail/status`, {
       credentials: "include"
     });
@@ -55,7 +66,6 @@ export default function App() {
     const data = await response.json();
     setGmailStatus(data.connected ? "connected" : "disconnected");
     setGmailEmail(data.email || "");
-    return data;
   };
 
   useEffect(() => {
@@ -83,12 +93,24 @@ export default function App() {
     refreshGmailStatus().catch((error) => {
       setGmailStatus("error");
       setGmailMessageType("error");
-      setGmailMessage(error.message || "Could not check Gmail connection.");
+      setGmailMessage(
+        error instanceof TypeError ? "Could not reach the server." : error.message
+      );
     });
   }, []);
 
   const handleFileChange = (file) => {
     setResumeFile(file);
+  };
+
+  const handleUseExample = () => {
+    const example = exampleInputs();
+    setResumeFile(example.resumeFile);
+    setCompanyDescription(example.companyDescription);
+    setSenderName(example.senderName);
+    setSenderEmail(example.senderEmail);
+    setMessage("");
+    setStatus("idle");
   };
 
   const buildCompanyText = () => {
@@ -133,12 +155,14 @@ export default function App() {
 
       const data = await readJson(response, "Generation failed.");
       setSubject(data.subject || "");
-      setBody(composeBody(data));
+      const nextBody = composeBody(data);
+      setBody(nextBody);
+      setReview({ claims: data.claims, body: nextBody, rewrites: data.rewrites });
       setReviseError("");
       setStatus("success");
     } catch (error) {
       setStatus("error");
-      setMessage(error.message || "Something went wrong.");
+      setMessage(error instanceof TypeError ? "Could not reach the server." : error.message);
     }
   };
 
@@ -162,6 +186,27 @@ export default function App() {
       );
     } finally {
       setRevising("");
+    }
+  };
+
+  const handleCheckClaims = async () => {
+    if (!resumeFile) {
+      setReviseError("Upload your resume in Step 1 to check the claims.");
+      return;
+    }
+    setChecking(true);
+    setReviseError("");
+    try {
+      const data = await checkClaims(resumeFile, body);
+      setReview({ claims: data.claims, body, rewrites: 0 });
+    } catch (error) {
+      setReviseError(
+        error instanceof TypeError
+          ? "Could not reach the server. Your draft is unchanged."
+          : error.message
+      );
+    } finally {
+      setChecking(false);
     }
   };
 
@@ -212,8 +257,9 @@ export default function App() {
     }
   };
 
-  const handleSend = async () => {
+  const handleSend = async (allowDuplicate = false) => {
     setGmailMessage("");
+    setIsDuplicate(false);
     if (gmailStatus !== "connected") {
       setSendStatus("error");
       setGmailMessageType("error");
@@ -233,13 +279,15 @@ export default function App() {
         recipient: recipientEmail.trim(),
         subject: subject.trim(),
         body: body.trim(),
-        attachment: attachResume ? resumeFile : null
+        attachment: attachResume ? resumeFile : null,
+        allowDuplicate
       });
       setSendStatus("success");
       setGmailMessageType("success");
       setGmailMessage("Email sent successfully with Gmail.");
     } catch (error) {
       setSendStatus("error");
+      setIsDuplicate(error.status === 409);
       setGmailMessageType("error");
       setGmailMessage(
         error instanceof TypeError
@@ -271,6 +319,7 @@ export default function App() {
           senderEmail={senderEmail}
           onSenderEmailChange={setSenderEmail}
           onGenerate={handleGenerate}
+          onUseExample={handleUseExample}
           status={status}
           message={message}
         />
@@ -279,13 +328,20 @@ export default function App() {
           subject={subject}
           onSubjectChange={setSubject}
           recipientEmail={recipientEmail}
-          onRecipientEmailChange={setRecipientEmail}
+          onRecipientEmailChange={(value) => {
+            setRecipientEmail(value);
+            setIsDuplicate(false);
+          }}
           body={body}
           onBodyChange={setBody}
           tone={tone}
           onRevise={handleRevise}
           revising={revising}
           reviseError={reviseError}
+          review={review}
+          checking={checking}
+          onCheckClaims={handleCheckClaims}
+          isDuplicate={isDuplicate}
           onRegenerate={handleGenerate}
           generating={status === "loading"}
           resumeFile={resumeFile}

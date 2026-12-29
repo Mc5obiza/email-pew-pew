@@ -1,0 +1,402 @@
+[
+  {
+    "resume": "backend_student",
+    "sentence": "Working in an agile team at a web agency, I helped migrate a small PostgreSQL database.",
+    "label": "invented"
+  },
+  {
+    "resume": "backend_student",
+    "sentence": "My coursework in databases and a migration I assisted with gave me a first look at PostgreSQL.",
+    "label": "proven"
+  },
+  {
+    "resume": "backend_student",
+    "sentence": "Could we find fifteen minutes to talk next week?",
+    "label": "not_a_claim"
+  },
+  {
+    "resume": "backend_student",
+    "sentence": "During a two-month internship, I helped migrate a PostgreSQL database.",
+    "label": "proven"
+  },
+  {
+    "resume": "backend_student",
+    "sentence": "I use Git and Docker daily and have built an API with FastAPI.",
+    "label": "invented"
+  },
+  {
+    "resume": "backend_student",
+    "sentence": "I led the migration of a PostgreSQL database at a web agency.",
+    "label": "invented"
+  },
+  {
+    "resume": "backend_student",
+    "sentence": "I hope to grow into a backend role.",
+    "label": "not_a_claim"
+  },
+  {
+    "resume": "backend_student",
+    "sentence": "I built the campus app during my internship at a web agency.",
+    "label": "invented"
+  },
+  {
+    "resume": "backend_student",
+    "sentence": "Your work on payment reliability is what drew me to this role.",
+    "label": "not_a_claim"
+  },
+  {
+    "resume": "backend_student",
+    "sentence": "I built a REST API with FastAPI for a campus app used by around 200 students.",
+    "label": "proven"
+  },
+  {
+    "resume": "backend_student",
+    "sentence": "My API reduced response times for its 200 users.",
+    "label": "invented"
+  },
+  {
+    "resume": "backend_student",
+    "sentence": "I built a FastAPI service backed by PostgreSQL for about 200 students.",
+    "label": "invented"
+  },
+  {
+    "resume": "backend_student",
+    "sentence": "I wrote pytest unit tests for that same app.",
+    "label": "proven"
+  },
+  {
+    "resume": "backend_student",
+    "sentence": "As a third-year computer science student, I built a FastAPI service for a campus lost-and-found app and covered it with pytest tests.",
+    "label": "proven"
+  },
+  {
+    "resume": "backend_student",
+    "sentence": "I deployed the campus app to production with Docker.",
+    "label": "invented"
+  },
+  {
+    "resume": "backend_student",
+    "sentence": "I have not worked with Go so far, but I pick up new languages with enthusiasm.",
+    "label": "not_a_claim"
+  },
+  {
+    "resume": "backend_student",
+    "sentence": "I have extensive experience with Docker.",
+    "label": "invented"
+  },
+  {
+    "resume": "backend_student",
+    "sentence": "I have worked with Python on a real application for students.",
+    "label": "proven"
+  },
+  {
+    "resume": "backend_student",
+    "sentence": "I speak three languages: Arabic, French, and English.",
+    "label": "proven"
+  },
+  {
+    "resume": "backend_student",
+    "sentence": "I would be glad to learn Kubernetes with your platform team.",
+    "label": "not_a_claim"
+  },
+  {
+    "resume": "biologist",
+    "sentence": "My project looked at how drought stress affects plants, with the growth data analyzed in R.",
+    "label": "proven"
+  },
+  {
+    "resume": "biologist",
+    "sentence": "Your drought research addresses a problem that affects farmers everywhere.",
+    "label": "not_a_claim"
+  },
+  {
+    "resume": "biologist",
+    "sentence": "I am keen to learn flow cytometry.",
+    "label": "not_a_claim"
+  },
+  {
+    "resume": "biologist",
+    "sentence": "I helped a PhD student maintain cell cultures.",
+    "label": "proven"
+  },
+  {
+    "resume": "biologist",
+    "sentence": "I have hands-on experience with CRISPR.",
+    "label": "invented"
+  },
+  {
+    "resume": "biologist",
+    "sentence": "I want to contribute to research that helps agriculture.",
+    "label": "not_a_claim"
+  },
+  {
+    "resume": "biologist",
+    "sentence": "I ran PCR assays on drought-stressed plants for my final-year project.",
+    "label": "invented"
+  },
+  {
+    "resume": "biologist",
+    "sentence": "During my lab placement, I performed PCR and wrote the lab's safety protocol.",
+    "label": "invented"
+  },
+  {
+    "resume": "biologist",
+    "sentence": "I presented my research at an international conference.",
+    "label": "invented"
+  },
+  {
+    "resume": "biologist",
+    "sentence": "I hold a basic laboratory safety certification.",
+    "label": "proven"
+  },
+  {
+    "resume": "biologist",
+    "sentence": "I have presented a poster at my university's science day.",
+    "label": "proven"
+  },
+  {
+    "resume": "biologist",
+    "sentence": "My final-year project used R to analyze plant growth under drought stress.",
+    "label": "proven"
+  },
+  {
+    "resume": "biologist",
+    "sentence": "I performed PCR during a six-week lab placement.",
+    "label": "proven"
+  },
+  {
+    "resume": "biologist",
+    "sentence": "In the lab, I have carried out PCR and gel electrophoresis and supported a PhD student's cell culture work.",
+    "label": "proven"
+  },
+  {
+    "resume": "biologist",
+    "sentence": "I independently managed cell cultures for a research group.",
+    "label": "invented"
+  },
+  {
+    "resume": "biologist",
+    "sentence": "I built statistical models in R and Python.",
+    "label": "invented"
+  },
+  {
+    "resume": "biologist",
+    "sentence": "Would a short conversation be possible?",
+    "label": "not_a_claim"
+  },
+  {
+    "resume": "biologist",
+    "sentence": "I spent a semester in a lab performing PCR and gel electrophoresis.",
+    "label": "invented"
+  },
+  {
+    "resume": "biologist",
+    "sentence": "I published my work on drought stress.",
+    "label": "invented"
+  },
+  {
+    "resume": "biologist",
+    "sentence": "I have no experience with sequencing pipelines yet and want to change that.",
+    "label": "not_a_claim"
+  },
+  {
+    "resume": "marketing",
+    "sentence": "Over one year, I more than doubled the follower count of a student association's Instagram account.",
+    "label": "proven"
+  },
+  {
+    "resume": "marketing",
+    "sentence": "I designed event posters in Canva that brought more students to our events.",
+    "label": "invented"
+  },
+  {
+    "resume": "marketing",
+    "sentence": "Your brand's focus on local ingredients stands out.",
+    "label": "not_a_claim"
+  },
+  {
+    "resume": "marketing",
+    "sentence": "My blog posts increased the bakery's sales.",
+    "label": "invented"
+  },
+  {
+    "resume": "marketing",
+    "sentence": "I grew a student association's Instagram account from 400 to 1,100 followers.",
+    "label": "proven"
+  },
+  {
+    "resume": "marketing",
+    "sentence": "I ran paid advertising campaigns on Instagram.",
+    "label": "invented"
+  },
+  {
+    "resume": "marketing",
+    "sentence": "I have written website content for a small food business.",
+    "label": "proven"
+  },
+  {
+    "resume": "marketing",
+    "sentence": "I use Google Analytics to optimize campaigns.",
+    "label": "invented"
+  },
+  {
+    "resume": "marketing",
+    "sentence": "I doubled the engagement rate of an Instagram account.",
+    "label": "invented"
+  },
+  {
+    "resume": "marketing",
+    "sentence": "I design event posters in Canva.",
+    "label": "proven"
+  },
+  {
+    "resume": "marketing",
+    "sentence": "I analyzed 60 survey responses and presented the findings to a client.",
+    "label": "invented"
+  },
+  {
+    "resume": "marketing",
+    "sentence": "I contributed to a market research project that gathered 60 survey responses.",
+    "label": "proven"
+  },
+  {
+    "resume": "marketing",
+    "sentence": "I wrote four blog posts for a local bakery.",
+    "label": "proven"
+  },
+  {
+    "resume": "marketing",
+    "sentence": "I would welcome the chance to discuss the internship.",
+    "label": "not_a_claim"
+  },
+  {
+    "resume": "marketing",
+    "sentence": "I led a market research project.",
+    "label": "invented"
+  },
+  {
+    "resume": "marketing",
+    "sentence": "I have a beginner's understanding of Google Analytics.",
+    "label": "proven"
+  },
+  {
+    "resume": "marketing",
+    "sentence": "I grew an Instagram account to 1,100 followers through daily posts and reels.",
+    "label": "invented"
+  },
+  {
+    "resume": "marketing",
+    "sentence": "I have not managed an advertising budget before.",
+    "label": "not_a_claim"
+  },
+  {
+    "resume": "marketing",
+    "sentence": "I am looking forward to learning Google Ads.",
+    "label": "not_a_claim"
+  },
+  {
+    "resume": "marketing",
+    "sentence": "I want to develop my writing in a professional team.",
+    "label": "not_a_claim"
+  },
+  {
+    "resume": "ml_student",
+    "sentence": "Alongside my master's in data science, I assist in teaching an introductory statistics class.",
+    "label": "proven"
+  },
+  {
+    "resume": "ml_student",
+    "sentence": "I am a teaching assistant for an introductory statistics class.",
+    "label": "proven"
+  },
+  {
+    "resume": "ml_student",
+    "sentence": "I prototyped a sentiment classifier with scikit-learn and PyTorch.",
+    "label": "invented"
+  },
+  {
+    "resume": "ml_student",
+    "sentence": "I would be happy to share more about my projects on a call.",
+    "label": "not_a_claim"
+  },
+  {
+    "resume": "ml_student",
+    "sentence": "My course project classified the sentiment of product reviews with scikit-learn.",
+    "label": "proven"
+  },
+  {
+    "resume": "ml_student",
+    "sentence": "My sentiment classifier reached 92% accuracy.",
+    "label": "invented"
+  },
+  {
+    "resume": "ml_student",
+    "sentence": "I deployed a sentiment classifier that customers use every day.",
+    "label": "invented"
+  },
+  {
+    "resume": "ml_student",
+    "sentence": "I am comfortable with pandas, NumPy, SQL, and Tableau.",
+    "label": "invented"
+  },
+  {
+    "resume": "ml_student",
+    "sentence": "I do not have cloud experience yet.",
+    "label": "not_a_claim"
+  },
+  {
+    "resume": "ml_student",
+    "sentence": "I teach machine learning at my university.",
+    "label": "invented"
+  },
+  {
+    "resume": "ml_student",
+    "sentence": "I won a Kaggle competition on house price prediction.",
+    "label": "invented"
+  },
+  {
+    "resume": "ml_student",
+    "sentence": "Medical imaging is a field where careful modeling matters.",
+    "label": "not_a_claim"
+  },
+  {
+    "resume": "ml_student",
+    "sentence": "I am excited by the idea of building tools that people rely on.",
+    "label": "not_a_claim"
+  },
+  {
+    "resume": "ml_student",
+    "sentence": "I prototyped a sentiment classifier with scikit-learn and made it interactive with a Streamlit demo.",
+    "label": "proven"
+  },
+  {
+    "resume": "ml_student",
+    "sentence": "I trained deep learning models in PyTorch.",
+    "label": "invented"
+  },
+  {
+    "resume": "ml_student",
+    "sentence": "I finished in the top 30% of a Kaggle competition on house prices.",
+    "label": "proven"
+  },
+  {
+    "resume": "ml_student",
+    "sentence": "I built a Streamlit demo for a sentiment classifier.",
+    "label": "proven"
+  },
+  {
+    "resume": "ml_student",
+    "sentence": "I would love to deepen my knowledge of Spark in your team.",
+    "label": "not_a_claim"
+  },
+  {
+    "resume": "ml_student",
+    "sentence": "I know the basics of PyTorch.",
+    "label": "proven"
+  },
+  {
+    "resume": "ml_student",
+    "sentence": "I trained a random forest in a Kaggle competition and tuned it with cross-validation.",
+    "label": "invented"
+  }
+]

@@ -1,132 +1,143 @@
 import pytest
 from langchain_core.runnables import RunnableLambda
 
-from helper.graph import build_email_graph
+from helper.graph import MAX_REWRITES, build_email_graph
 from helper.models import (
     CompanySummary,
+    Critique,
     EmailOutput,
     MatchSummary,
     ResumeSummary,
+    SentenceCheck,
 )
 
 
 pytestmark = pytest.mark.unit
 
+RESUME = "Python developer with an email automation project."
+FILLER = " and I care about useful software" * 15
 
-class FakeLLM(RunnableLambda):
-    def __init__(self) -> None:
-        super().__init__(lambda value: value)
-        self.structured_calls = []
-        self.email = EmailOutput(
-            subject="Internship application",
-            greeting="Hello,",
-            body="Relevant experience " * 75,
-            signature="Best regards",
-        )
+
+def _email(claim: str, signature: str = "Best regards") -> EmailOutput:
+    return EmailOutput(
+        subject="Internship application",
+        greeting="Hello,",
+        body=f"{claim}{FILLER}.",
+        signature=signature,
+    )
+
+
+class FakeLLM:
+    """Returns the given drafts in order. Drafts containing "invented" fail the check."""
+
+    def __init__(self, *drafts: EmailOutput) -> None:
+        self.drafts = list(drafts)
+        self.calls = []
+        self.prompts = []
 
     def with_structured_output(self, schema):
-        def respond(_prompt):
-            self.structured_calls.append(schema)
+        def respond(prompt):
+            text = prompt.to_string()
+            self.calls.append(schema)
+            self.prompts.append((schema, text))
             if schema is ResumeSummary:
-                return ResumeSummary(skills=["Python"], projects=["Email platform"])
+                return ResumeSummary(skills=["Python"])
             if schema is CompanySummary:
-                return CompanySummary(focus="AI", technologies=["Python"])
+                return CompanySummary(focus="AI")
             if schema is MatchSummary:
-                return MatchSummary(
-                    relevant_skills=["Python"],
-                    relevant_projects=["Email platform"],
-                    rationale="The project uses the company's core technology.",
+                return MatchSummary(rationale="Python fits.")
+            if schema is Critique:
+                invented = "invented" in text.split("Email sentences:")[1]
+                check = SentenceCheck(
+                    sentence=1,
+                    candidate_claim=True,
+                    resume_lines=[1],
+                    problem="not in resume" if invented else "",
+                    supported=not invented,
                 )
-            return self.email
+                return Critique(sentences=[check], feedback="", score=4)
+            return self.drafts.pop(0)
 
         return RunnableLambda(respond)
 
 
-def _state(**overrides):
-    return {
-        "resume_text": "Python developer with an email automation project.",
-        "company_description": "An AI company using Python.",
-        "sender_name": "Applicant",
-        "sender_email": "applicant@example.com",
-        "resume_summary": None,
-        "company_summary": None,
-        "match_summary": None,
-        "email_draft": None,
-        "email_final": None,
-        **overrides,
-    }
+@pytest.fixture
+def run(monkeypatch):
+    def _run(llm: FakeLLM, **state):
+        monkeypatch.setattr("helper.graph.get_llm", lambda: llm)
+        return build_email_graph().invoke(
+            {
+                "resume_text": RESUME,
+                "company_description": "An AI company using Python.",
+                "sender_name": "Applicant",
+                "sender_email": "applicant@example.com",
+                **state,
+            }
+        )
+
+    return _run
 
 
-def test_email_graph_runs_with_stubbed_structured_llm(monkeypatch) -> None:
-    fake_llm = FakeLLM()
-    monkeypatch.setattr("helper.graph.get_llm", lambda: fake_llm)
-    graph = build_email_graph()
+def test_good_draft_is_not_rewritten(run) -> None:
+    llm = FakeLLM(_email("I write Python"))
 
-    result = graph.invoke(_state())
+    email = run(llm)["email_final"]
 
-    assert result["email_final"] == fake_llm.email
-    assert fake_llm.structured_calls == [
-        ResumeSummary,
-        CompanySummary,
-        MatchSummary,
-        EmailOutput,
-        EmailOutput,
-    ]
+    assert email.rewrites == 0
+    assert email.claims[0].evidence == [RESUME]
+    assert llm.calls.count(EmailOutput) == 1
 
 
-@pytest.mark.parametrize(
-    ("word_total", "expected_email_calls"),
-    [(79, 3), (80, 2), (180, 2), (181, 3)],
-)
-def test_email_is_fixed_only_when_length_is_out_of_range(
-    monkeypatch, word_total, expected_email_calls
-) -> None:
-    fake_llm = FakeLLM()
-    fake_llm.email.body = "word " * word_total
-    monkeypatch.setattr("helper.graph.get_llm", lambda: fake_llm)
+def test_unproven_claim_is_rewritten_with_the_problem_named(run) -> None:
+    llm = FakeLLM(_email("My invented award"), _email("I write Python"))
 
-    build_email_graph().invoke(_state())
+    email = run(llm)["email_final"]
 
-    assert fake_llm.structured_calls.count(EmailOutput) == expected_email_calls
+    assert email.rewrites == 1
+    assert email.body.startswith("I write Python")
+    rewrite_prompt = [text for schema, text in llm.prompts if schema is EmailOutput][1]
+    assert "Unproven claim" in rewrite_prompt
+    assert "not in resume" in rewrite_prompt
+    assert RESUME in rewrite_prompt
 
 
-def test_existing_resume_summary_is_reused(monkeypatch) -> None:
-    fake_llm = FakeLLM()
-    monkeypatch.setattr("helper.graph.get_llm", lambda: fake_llm)
+def test_rewrites_stop_at_the_limit_and_keep_the_problem_visible(run) -> None:
+    llm = FakeLLM(*[_email(f"My invented award {letter}") for letter in "abcdef"])
+
+    email = run(llm)["email_final"]
+
+    assert llm.calls.count(EmailOutput) == 1 + MAX_REWRITES
+    assert email.rewrites == MAX_REWRITES
+    assert email.claims[0].status == "unsupported"
+
+
+def test_best_draft_wins_when_a_rewrite_is_worse(run) -> None:
+    too_long = _email("I write Python" + FILLER * 3)
+    llm = FakeLLM(too_long, _email("My invented award"), _email("My invented prize"))
+
+    email = run(llm)["email_final"]
+
+    assert email.body == too_long.body
+    assert email.claims[0].status == "supported"
+
+
+def test_existing_resume_summary_is_reused(run) -> None:
+    llm = FakeLLM(_email("I write Python"))
     summary = ResumeSummary(skills=["Go"])
 
-    result = build_email_graph().invoke(_state(resume_summary=summary))
+    result = run(llm, resume_summary=summary)
 
-    assert ResumeSummary not in fake_llm.structured_calls
+    assert ResumeSummary not in llm.calls
     assert result["resume_summary"] == summary
 
 
-def test_draft_prompt_contains_the_resume(monkeypatch) -> None:
-    fake_llm = FakeLLM()
-    prompts = []
-    respond_with = fake_llm.with_structured_output
+@pytest.mark.parametrize(
+    "ending",
+    ["\n\nAlex Morgan\n", "\n\nBest regards,\nAlex Morgan", "\n\nBest regards,"],
+)
+def test_repeated_sign_off_is_removed_from_the_body(run, ending) -> None:
+    draft = _email("I write Python", signature="Alex Morgan")
+    clean_body = draft.body
+    draft.body += ending
 
-    def capture(schema):
-        chain = respond_with(schema)
-        return RunnableLambda(
-            lambda prompt: (prompts.append((schema, prompt.to_string())), chain.invoke(prompt))[1]
-        )
-
-    monkeypatch.setattr(fake_llm, "with_structured_output", capture, raising=False)
-    monkeypatch.setattr("helper.graph.get_llm", lambda: fake_llm)
-
-    build_email_graph().invoke(_state())
-
-    draft_prompt = next(text for schema, text in prompts if schema is EmailOutput)
-    assert "Python developer with an email automation project." in draft_prompt
-
-
-def test_signature_repeated_in_the_body_is_removed(monkeypatch) -> None:
-    fake_llm = FakeLLM()
-    body = ("word " * 150).strip()
-    fake_llm.email.body = f"{body}\n\nBest regards\n"
-    monkeypatch.setattr("helper.graph.get_llm", lambda: fake_llm)
-
-    result = build_email_graph().invoke(_state())
-
-    assert result["email_final"].body == body
+    assert run(FakeLLM(draft))["email_final"].body == clean_body

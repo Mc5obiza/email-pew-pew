@@ -1,3 +1,4 @@
+import json
 import sys
 from pathlib import Path
 
@@ -29,7 +30,7 @@ def main() -> int:
     )
     with TestClient(app) as client, workbook_path.open("rb") as workbook:
         response = client.post(
-            "/generate-bulk-emails/from-files",
+            "/bulk-jobs",
             files={
                 "resume_file": ("mock_resume.txt", resume.encode("utf-8"), "text/plain"),
                 "spreadsheet_file": (
@@ -43,23 +44,33 @@ def main() -> int:
                 "sender_email": "alex@example.com",
             },
         )
+        if response.status_code != 202:
+            print(
+                f"Pipeline request failed ({response.status_code}): {response.text}",
+                file=sys.stderr,
+            )
+            return 1
 
-    if response.status_code != 200:
-        print(
-            f"Pipeline request failed ({response.status_code}): {response.text}",
-            file=sys.stderr,
-        )
-        return 1
+        job = response.json()
+        rows = {}
+        events = client.get(f"/bulk-jobs/{job['job_id']}/events").text
+        for line in events.splitlines():
+            if line.startswith("data: "):
+                rows.update({row["index"]: row for row in json.loads(line[6:]).get("rows", [])})
 
-    result = response.json()
-    drafts = result["drafts"]
-    skipped = result["skipped"]
-    failed = result["failed"]
+    skipped = job["skipped"]
+    drafts = [row for row in rows.values() if row["status"] == "done"]
+    failed = [row for row in rows.values() if row["status"] == "failed"]
     print(f"Generated drafts: {len(drafts)}")
     print(f"Skipped rows: {len(skipped)}")
     print(f"Failed rows: {len(failed)}")
     for draft in drafts:
-        print(f"- {draft['company']}: {draft['subject']}")
+        email = draft["email"]
+        unproven = sum(claim["status"] == "unsupported" for claim in email["claims"])
+        print(
+            f"- {draft['company']}: {email['subject']} "
+            f"(rewrites: {email['rewrites']}, unproven claims: {unproven})"
+        )
 
     if len(drafts) != 10 or skipped or failed:
         print("Expected 10 generated drafts and no skipped or failed rows.", file=sys.stderr)

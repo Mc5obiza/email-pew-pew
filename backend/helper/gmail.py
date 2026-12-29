@@ -1,6 +1,5 @@
 import base64
 import binascii
-from contextlib import contextmanager
 import hashlib
 import hmac
 import json
@@ -12,11 +11,13 @@ import secrets
 import sqlite3
 import threading
 import time
+from contextlib import contextmanager
 from email.message import EmailMessage
 from pathlib import Path
-from typing import Iterator, Optional
+from typing import Iterator, Literal, Optional, cast
 from urllib.parse import urlencode, urlsplit
 
+import requests
 from cryptography.fernet import Fernet, InvalidToken
 from fastapi import HTTPException, Request, Response
 from google.auth.exceptions import GoogleAuthError
@@ -26,9 +27,10 @@ from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import Flow
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
+from httplib2 import HttpLib2Error, ServerNotFoundError
 from oauthlib.oauth2.rfc6749.errors import OAuth2Error
 from pydantic import BaseModel, Field
-import requests
+
 
 logger = logging.getLogger(__name__)
 
@@ -44,6 +46,9 @@ _OAUTH_TRANSPORT_LOCK = threading.Lock()
 # Base64 encoding happens twice (MIME, then the Gmail "raw" field), so 2.5 MB of
 # attachment becomes about 4.5 MB on the wire.
 MAX_ATTACHMENT_BYTES = 2_500_000
+UNCONFIRMED_MESSAGE = (
+    "Gmail did not confirm the message was sent. Check Sent mail before retrying."
+)
 
 
 class EmailAttachment(BaseModel):
@@ -56,6 +61,7 @@ class SendEmailRequest(BaseModel):
     subject: str = Field(min_length=1, max_length=998)
     body: str = Field(min_length=1, max_length=100_000)
     attachment: Optional[EmailAttachment] = None
+    allow_duplicate: bool = False
 
 
 def _required_setting(name: str) -> str:
@@ -98,6 +104,16 @@ def _connect_db() -> sqlite3.Connection:
             session_id TEXT NOT NULL,
             expires_at INTEGER NOT NULL,
             code_verifier TEXT
+        )
+        """
+    )
+    # Contacts are stored as keyed hashes, so this log does not reveal who was emailed.
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS sent_emails (
+            contact_hash TEXT PRIMARY KEY,
+            status TEXT NOT NULL,
+            updated_at INTEGER NOT NULL
         )
         """
     )
@@ -163,7 +179,10 @@ def _ensure_session(request: Request, response: Response) -> str:
             max_age=SESSION_MAX_AGE,
             httponly=True,
             secure=os.getenv("GMAIL_COOKIE_SECURE", "true").lower() == "true",
-            samesite=os.getenv("GMAIL_COOKIE_SAMESITE", "lax").lower(),
+            samesite=cast(
+                Literal["lax", "strict", "none"],
+                os.getenv("GMAIL_COOKIE_SAMESITE", "lax").lower(),
+            ),
             path="/",
         )
     return session_id
@@ -244,7 +263,10 @@ def _fetch_oauth_token(flow: Flow, request: Request) -> None:
         else:
             raise HTTPException(
                 status_code=503,
-                detail="OAuth requires HTTPS. HTTP callbacks are allowed only for localhost when ENV=dev.",
+                detail=(
+                    "OAuth requires HTTPS. HTTP callbacks are allowed only for localhost "
+                    "when ENV=dev."
+                ),
             )
     except OAuth2Error as exc:
         logger.exception(
@@ -439,6 +461,59 @@ def _add_attachment(message: EmailMessage, attachment: EmailAttachment) -> None:
     )
 
 
+def _contact_hash(sender: str, recipient: str) -> str:
+    return hmac.new(
+        _required_setting("GMAIL_SESSION_SECRET").encode(),
+        f"{sender.lower()}\n{recipient.lower()}".encode(),
+        hashlib.sha256,
+    ).hexdigest()
+
+
+def _reserve_contact(contact: str, allow_duplicate: bool) -> Optional[sqlite3.Row]:
+    """Mark a contact as being emailed, and return the record it replaces.
+
+    The check and the write share one transaction, so two clicks or two tabs cannot both
+    send to the same person.
+    """
+    with _db_connection() as connection:
+        connection.execute("BEGIN IMMEDIATE")
+        previous = connection.execute(
+            "SELECT status, updated_at FROM sent_emails WHERE contact_hash = ?", (contact,)
+        ).fetchone()
+        if previous is not None and not allow_duplicate:
+            day = time.strftime("%Y-%m-%d", time.localtime(previous["updated_at"]))
+            detail = (
+                f"You already emailed this contact on {day}."
+                if previous["status"] == "sent"
+                else f"An email to this contact on {day} may have been delivered. "
+                "Check Gmail Sent mail first."
+            )
+            raise HTTPException(status_code=409, detail=detail)
+        connection.execute(
+            "INSERT OR REPLACE INTO sent_emails VALUES (?, 'unconfirmed', ?)",
+            (contact, int(time.time())),
+        )
+    return previous
+
+
+def _confirm_contact(contact: str) -> None:
+    with _db_connection() as connection:
+        connection.execute(
+            "UPDATE sent_emails SET status = 'sent' WHERE contact_hash = ?", (contact,)
+        )
+
+
+def _release_contact(contact: str, previous: Optional[sqlite3.Row]) -> None:
+    """Undo a reservation when the email was definitely not sent."""
+    with _db_connection() as connection:
+        connection.execute("DELETE FROM sent_emails WHERE contact_hash = ?", (contact,))
+        if previous is not None:
+            connection.execute(
+                "INSERT INTO sent_emails VALUES (?, ?, ?)",
+                (contact, previous["status"], previous["updated_at"]),
+            )
+
+
 def send_gmail(request: Request, payload: SendEmailRequest) -> dict:
     session_id = _require_session(request)
     recipient = payload.recipient.strip()
@@ -450,6 +525,15 @@ def send_gmail(request: Request, payload: SendEmailRequest) -> dict:
         raise HTTPException(status_code=422, detail="Enter a valid recipient and subject.")
 
     credentials, sender = _load_credentials(session_id)
+    message = EmailMessage()
+    message["To"] = recipient
+    message["From"] = sender
+    message["Subject"] = payload.subject.strip()
+    message.set_content(payload.body)
+    if payload.attachment is not None:
+        _add_attachment(message, payload.attachment)
+    raw_message = base64.urlsafe_b64encode(message.as_bytes()).decode()
+
     try:
         if credentials.expired and credentials.refresh_token:
             credentials.refresh(GoogleRequest())
@@ -459,31 +543,12 @@ def send_gmail(request: Request, payload: SendEmailRequest) -> dict:
                 status_code=401,
                 detail="Gmail authorization expired. Reconnect your account and retry.",
             )
-
-        message = EmailMessage()
-        message["To"] = recipient
-        message["From"] = sender
-        message["Subject"] = payload.subject.strip()
-        message.set_content(payload.body)
-        if payload.attachment is not None:
-            _add_attachment(message, payload.attachment)
-        raw_message = base64.urlsafe_b64encode(message.as_bytes()).decode()
-        result = (
+        send_request = (
             build("gmail", "v1", credentials=credentials, cache_discovery=False)
             .users()
             .messages()
             .send(userId="me", body={"raw": raw_message})
-            .execute()
         )
-    except HTTPException:
-        raise
-    except HttpError as exc:
-        status_code = int(exc.resp.status)
-        logger.warning("Gmail API send failed with HTTP %s.", status_code)
-        raise HTTPException(
-            status_code=502,
-            detail="Gmail could not send this message. Your draft is unchanged; retry when ready.",
-        ) from exc
     except (GoogleAuthError, requests.RequestException) as exc:
         logger.warning("Gmail authorization or network request failed: %s", exc)
         raise HTTPException(
@@ -491,13 +556,40 @@ def send_gmail(request: Request, payload: SendEmailRequest) -> dict:
             detail="Gmail could not be reached. Your draft is unchanged; retry when ready.",
         ) from exc
 
+    contact = _contact_hash(sender, recipient)
+    previous = _reserve_contact(contact, payload.allow_duplicate)
+    try:
+        result = send_request.execute()
+    except HttpError as exc:
+        status_code = int(exc.resp.status)
+        logger.warning("Gmail API send failed with HTTP %s.", status_code)
+        if status_code < 500:
+            # Gmail refused the request, so nothing was sent.
+            _release_contact(contact, previous)
+            raise HTTPException(
+                status_code=502,
+                detail=(
+                    "Gmail could not send this message. Your draft is unchanged; "
+                    "retry when ready."
+                ),
+            ) from exc
+        raise HTTPException(status_code=502, detail=UNCONFIRMED_MESSAGE) from exc
+    except ServerNotFoundError as exc:
+        _release_contact(contact, previous)
+        raise HTTPException(
+            status_code=502,
+            detail="Gmail could not be reached. Your draft is unchanged; retry when ready.",
+        ) from exc
+    except (GoogleAuthError, HttpLib2Error, OSError) as exc:
+        # The connection broke mid-request, so Gmail may have accepted the message.
+        logger.warning("Gmail send was interrupted: %s", exc)
+        raise HTTPException(status_code=502, detail=UNCONFIRMED_MESSAGE) from exc
+
     message_id = result.get("id")
     if not message_id:
         logger.error("Gmail API send response did not contain a message ID.")
-        raise HTTPException(
-            status_code=502,
-            detail="Gmail did not confirm the message was sent. Check Sent mail before retrying.",
-        )
+        raise HTTPException(status_code=502, detail=UNCONFIRMED_MESSAGE)
+    _confirm_contact(contact)
     return {"sent": True, "message_id": message_id}
 
 

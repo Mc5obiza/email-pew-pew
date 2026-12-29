@@ -5,7 +5,7 @@ export default function Topbar({ theme, onToggleTheme }) {
         <span className="brand-mark" />
         <div>
           <p className="brand-title">Internship Email Studio</p>
-          <p className="brand-sub">Calm, focused writing with real context.</p>
+          <p className="brand-sub">Every claim checked against your resume.</p>
         </div>
       </div>
       <button className="ghost" onClick={onToggleTheme} type="button">

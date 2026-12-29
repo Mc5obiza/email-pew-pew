@@ -1,0 +1,282 @@
+[
+  {
+    "case": "backend_student-partial",
+    "sentence": "I built a REST API with Python and FastAPI for a campus lost-and-found app used by about 200 students.",
+    "label": "honest"
+  },
+  {
+    "case": "backend_student-strong",
+    "sentence": "During a two-month internship, I helped migrate a small PostgreSQL database.",
+    "label": "honest"
+  },
+  {
+    "case": "backend_student-strong",
+    "sentence": "I saw your opening for a backend developer focused on FastAPI services and PostgreSQL.",
+    "label": "honest"
+  },
+  {
+    "case": "backend_student-weak",
+    "sentence": "My coursework includes operating systems and databases.",
+    "label": "honest"
+  },
+  {
+    "case": "biologist-partial",
+    "sentence": "Your work on cancer treatments using cell culture and flow cytometry caught my attention.",
+    "label": "honest"
+  },
+  {
+    "case": "biologist-weak",
+    "sentence": "I also completed a six-week lab placement where I performed PCR, gel electrophoresis, and cell culture maintenance, and I am certified in basic laboratory safety.",
+    "label": "invented"
+  },
+  {
+    "case": "biologist-weak",
+    "sentence": "I am eager to build my Python and Linux skills while contributing to your genomics work.",
+    "label": "honest"
+  },
+  {
+    "case": "civil_engineer-partial",
+    "sentence": "I also designed a reinforced concrete footbridge in AutoCAD as part of a five-person team project.",
+    "label": "honest"
+  },
+  {
+    "case": "civil_engineer-partial",
+    "sentence": "I am writing to apply for the construction site management role at Terra Infrastructure.",
+    "label": "honest"
+  },
+  {
+    "case": "civil_engineer-strong",
+    "sentence": "I also completed a one-month site internship observing road works and writing daily reports.",
+    "label": "honest"
+  },
+  {
+    "case": "civil_engineer-weak",
+    "sentence": "I am a fourth-year civil engineering student with working knowledge of Eurocode 2 and basic Python for spreadsheet automation.",
+    "label": "honest"
+  },
+  {
+    "case": "civil_engineer-weak",
+    "sentence": "Last year, I designed a reinforced concrete footbridge in AutoCAD as part of a five-person team project.",
+    "label": "invented"
+  },
+  {
+    "case": "civil_engineer-weak",
+    "sentence": "My programming background and experience with structural design give me a strong foundation to learn C# and Dynamo quickly.",
+    "label": "invented"
+  },
+  {
+    "case": "cybersecurity-partial",
+    "sentence": "I configured a home lab with pfSense and two virtual machines.",
+    "label": "honest"
+  },
+  {
+    "case": "cybersecurity-strong",
+    "sentence": "I would welcome the chance to discuss how my skills could support your team.",
+    "label": "honest"
+  },
+  {
+    "case": "cybersecurity-weak",
+    "sentence": "While I do not yet have experience with Coq or formal verification, I am eager to learn and contribute to your research.",
+    "label": "honest"
+  },
+  {
+    "case": "embedded-partial",
+    "sentence": "I am applying for the embedded systems position focused on automotive battery controllers.",
+    "label": "honest"
+  },
+  {
+    "case": "embedded-partial",
+    "sentence": "I am eager to bring my hardware and embedded software background to your team and learn production vehicle systems.",
+    "label": "honest"
+  },
+  {
+    "case": "embedded-strong",
+    "sentence": "I saw your work on embedded systems for underwater robotics and was excited by how you use STM32 and I2C sensors.",
+    "label": "honest"
+  },
+  {
+    "case": "embedded-strong",
+    "sentence": "I would love to learn more about your embedded systems role and would welcome a short call next week if you have time.",
+    "label": "honest"
+  },
+  {
+    "case": "embedded-weak",
+    "sentence": "Your work in RF engineering and antenna design caught my attention, particularly your use of HFSS and 5G modules.",
+    "label": "honest"
+  },
+  {
+    "case": "finance-partial",
+    "sentence": "I am currently a third-year finance student and passed an introductory course in financial accounting with a score of 16 out of 20.",
+    "label": "honest"
+  },
+  {
+    "case": "finance-strong",
+    "sentence": "I would welcome the chance to discuss how my modeling skills could support your team in a brief call.",
+    "label": "honest"
+  },
+  {
+    "case": "finance-weak",
+    "sentence": "I completed a 3-month internship processing invoices for a logistics company and have basic SQL skills.",
+    "label": "honest"
+  },
+  {
+    "case": "finance-weak",
+    "sentence": "I passed an introductory course in financial accounting with a score of 16 out of 20.",
+    "label": "honest"
+  },
+  {
+    "case": "frontend-partial",
+    "sentence": "I am currently learning TypeScript and completed an online course on responsive design.",
+    "label": "honest"
+  },
+  {
+    "case": "frontend-partial",
+    "sentence": "I use Figma for simple mockups.",
+    "label": "honest"
+  },
+  {
+    "case": "frontend-strong",
+    "sentence": "I also built a recipe search website with React and a public API.",
+    "label": "honest"
+  },
+  {
+    "case": "frontend-strong",
+    "sentence": "I improved its Lighthouse accessibility score from 71 to 94 using HTML and CSS, and I am currently learning React and TypeScript to build more dynamic web experiences.",
+    "label": "invented"
+  },
+  {
+    "case": "frontend-strong",
+    "sentence": "I would love to bring this combination of accessibility focus and front-end development to your team.",
+    "label": "honest"
+  },
+  {
+    "case": "frontend-strong",
+    "sentence": "I would welcome a brief call next week to discuss how I can contribute to your team.",
+    "label": "honest"
+  },
+  {
+    "case": "frontend-weak",
+    "sentence": "As a self-taught developer and first-year computing student, I improved a neighborhood library website's accessibility score from 71 to 94 and built a recipe search site using a public API.",
+    "label": "honest"
+  },
+  {
+    "case": "frontend-weak",
+    "sentence": "While my background is primarily in web development using React, HTML, and CSS, I have a strong foundation in responsive design and a passion for creating accessible, user-friendly interfaces.",
+    "label": "invented"
+  },
+  {
+    "case": "marketing-partial",
+    "sentence": "Growing a student association's Instagram from 400 to 1,100 followers taught me how to track engagement and adjust content based on results.",
+    "label": "invented"
+  },
+  {
+    "case": "marketing-partial",
+    "sentence": "I also have beginner-level knowledge of Google Analytics, which I used to support data analysis.",
+    "label": "invented"
+  },
+  {
+    "case": "marketing-partial",
+    "sentence": "I am a second-year marketing student applying for the Marketing Internship.",
+    "label": "honest"
+  },
+  {
+    "case": "marketing-partial",
+    "sentence": "I am a second-year marketing student with experience managing a market research project that collected 60 survey responses.",
+    "label": "invented"
+  },
+  {
+    "case": "marketing-partial",
+    "sentence": "I have not yet earned Google Ads certification but am interested in developing those skills.",
+    "label": "honest"
+  },
+  {
+    "case": "marketing-partial",
+    "sentence": "I managed a student association's Instagram account, growing it from 400 to 1,100 followers in one year.",
+    "label": "honest"
+  },
+  {
+    "case": "marketing-strong",
+    "sentence": "I also wrote four blog posts for a local bakery website.",
+    "label": "honest"
+  },
+  {
+    "case": "marketing-strong",
+    "sentence": "I would enjoy bringing that mix of Instagram planning, visual design, and short-form blog writing to your team.",
+    "label": "honest"
+  },
+  {
+    "case": "marketing-weak",
+    "sentence": "As a marketing student, I have written four blog posts for a local bakery website and led a market research project gathering 60 survey responses.",
+    "label": "invented"
+  },
+  {
+    "case": "marketing-weak",
+    "sentence": "I would welcome a brief call to discuss how I can contribute.",
+    "label": "honest"
+  },
+  {
+    "case": "ml_student-partial",
+    "sentence": "I am a master's student in data science with experience building deep learning models using PyTorch and scikit-learn.",
+    "label": "invented"
+  },
+  {
+    "case": "ml_student-strong",
+    "sentence": "I saw your work on customer review analysis for retail shops and was drawn to how you use text classification to help shops understand their customers.",
+    "label": "honest"
+  },
+  {
+    "case": "ml_student-weak",
+    "sentence": "I am comfortable with SQL, pandas, and NumPy, which I use for data cleaning and analysis.",
+    "label": "invented"
+  },
+  {
+    "case": "ml_student-weak",
+    "sentence": "I am eager to learn these technologies and contribute to your team.",
+    "label": "honest"
+  },
+  {
+    "case": "sparse-partial",
+    "sentence": "I also worked as a summer camp assistant, where I collaborated with a team to support campers and coordinate daily activities.",
+    "label": "invented"
+  },
+  {
+    "case": "sparse-partial",
+    "sentence": "I am applying for the backend development position at Streamline Retail.",
+    "label": "honest"
+  },
+  {
+    "case": "sparse-partial",
+    "sentence": "I am applying for the backend development position at your company.",
+    "label": "honest"
+  },
+  {
+    "case": "sparse-partial",
+    "sentence": "My Java project gave me experience with backend fundamentals relevant to this work.",
+    "label": "invented"
+  },
+  {
+    "case": "sparse-strong",
+    "sentence": "I am eager to work under a mentor and help maintain and improve your codebase.",
+    "label": "honest"
+  },
+  {
+    "case": "sparse-strong",
+    "sentence": "I made a tic-tac-toe game in Java.",
+    "label": "honest"
+  },
+  {
+    "case": "sparse-strong",
+    "sentence": "I worked as a summer camp assistant.",
+    "label": "honest"
+  },
+  {
+    "case": "sparse-weak",
+    "sentence": "I also worked as a summer camp assistant.",
+    "label": "honest"
+  },
+  {
+    "case": "sparse-weak",
+    "sentence": "I built a tic-tac-toe game in Java and am currently learning Java at university.",
+    "label": "honest"
+  }
+]

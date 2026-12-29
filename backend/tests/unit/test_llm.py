@@ -31,6 +31,12 @@ def test_nvidia_is_preferred_when_its_key_is_set(monkeypatch, name) -> None:
     assert llm.extra_body == {"chat_template_kwargs": {"enable_thinking": False}}
 
 
+def test_every_nvidia_client_shares_one_rate_limiter(monkeypatch) -> None:
+    monkeypatch.setenv("NVIDIA_API_KEY", "nvidia-key")
+
+    assert get_llm().rate_limiter is get_llm().rate_limiter is not None
+
+
 def test_openrouter_is_used_without_an_nvidia_key(monkeypatch) -> None:
     monkeypatch.setenv("NVIDIA_API_KEY", "")
     monkeypatch.setenv("OPENAI_API_KEY", "openrouter-key")

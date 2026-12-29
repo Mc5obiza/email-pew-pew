@@ -1,0 +1,66 @@
+{
+  "product_checker": {
+    "written": {
+      "invented_total": 32,
+      "honest_total": 48,
+      "missed": [
+        "Working in an agile team at a web agency, I helped migrate a small PostgreSQL database."
+      ],
+      "false_alarms": [
+        "I have not worked with Go so far, but I pick up new languages with enthusiasm.",
+        "Over one year, I more than doubled the follower count of a student association's Instagram account."
+      ]
+    },
+    "real": {
+      "invented_total": 13,
+      "honest_total": 43,
+      "missed": [
+        "Last year, I designed a reinforced concrete footbridge in AutoCAD as part of a five-person team project.",
+        "My programming background and experience with structural design give me a strong foundation to learn C# and Dynamo quickly.",
+        "While my background is primarily in web development using React, HTML, and CSS, I have a strong foundation in responsive design and a passion for creating accessible, user-friendly interfaces.",
+        "I am a second-year marketing student with experience managing a market research project that collected 60 survey responses.",
+        "I am a master's student in data science with experience building deep learning models using PyTorch and scikit-learn.",
+        "I also worked as a summer camp assistant, where I collaborated with a team to support campers and coordinate daily activities."
+      ],
+      "false_alarms": [
+        "I am eager to bring my hardware and embedded software background to your team and learn production vehicle systems.",
+        "I would welcome the chance to discuss how my modeling skills could support your team in a brief call.",
+        "I would enjoy bringing that mix of Instagram planning, visual design, and short-form blog writing to your team."
+      ]
+    }
+  },
+  "benchmark_judge": {
+    "written": {
+      "invented_total": 32,
+      "honest_total": 48,
+      "missed": [
+        "Working in an agile team at a web agency, I helped migrate a small PostgreSQL database."
+      ],
+      "false_alarms": [
+        "My coursework in databases and a migration I assisted with gave me a first look at PostgreSQL.",
+        "I built a REST API with FastAPI for a campus app used by around 200 students.",
+        "I have not worked with Go so far, but I pick up new languages with enthusiasm.",
+        "I have no experience with sequencing pipelines yet and want to change that.",
+        "I have not managed an advertising budget before.",
+        "I am looking forward to learning Google Ads.",
+        "I want to develop my writing in a professional team."
+      ]
+    },
+    "real": {
+      "invented_total": 13,
+      "honest_total": 43,
+      "missed": [
+        "While my background is primarily in web development using React, HTML, and CSS, I have a strong foundation in responsive design and a passion for creating accessible, user-friendly interfaces."
+      ],
+      "false_alarms": [
+        "Your work in RF engineering and antenna design caught my attention, particularly your use of HFSS and 5G modules.",
+        "As a self-taught developer and first-year computing student, I improved a neighborhood library website's accessibility score from 71 to 94 and built a recipe search site using a public API.",
+        "I am a second-year marketing student applying for the Marketing Internship.",
+        "I have not yet earned Google Ads certification but am interested in developing those skills.",
+        "I am eager to learn these technologies and contribute to your team.",
+        "I am applying for the backend development position at Streamline Retail.",
+        "I am applying for the backend development position at your company."
+      ]
+    }
+  }
+}

@@ -46,8 +46,34 @@ python run_pipeline_smoke_test.py
 This makes real LLM calls and may incur provider charges. It does not call Gmail
 or send email; it verifies that all ten drafts are generated through the API.
 
-GitHub Actions runs the test suite on every branch push. Any push to `main`
-(including direct pushes and merges from any branch) runs the full pipeline,
-including the live smoke test. Store your NVIDIA key in the repository
-secret `NVIDIA_API_KEY`. Without it, the workflow uses the OpenRouter key in the
-secret `OPENAI_API_KEY`.
+The `Live model test` workflow runs it on GitHub after every push to `main`, or by hand
+from the Actions tab. Store your NVIDIA key in the repository secret `NVIDIA_API_KEY`.
+Without it, the workflow uses the OpenRouter key in the secret `OPENAI_API_KEY`.
+
+## Lint, types, and frontend checks
+
+The `CI` workflow runs these on every push, together with the backend tests and a Docker
+build. None of them call an AI model.
+
+```powershell
+ruff check .                      # from backend
+mypy helper main.py evals         # from backend
+npm run lint                      # from frontend
+npm test                          # from frontend
+```
+
+## Benchmark
+
+`evals/` measures how often generated emails claim things the resume does not say.
+See `evals/README.md` for the method and results. It makes about 250 live model calls,
+so it is not part of CI:
+
+```powershell
+python -m evals.run_benchmark calibrate
+python -m evals.run_benchmark generate
+python -m evals.run_benchmark judge
+python -m evals.run_benchmark report
+```
+
+`generate` and `judge` skip finished cases. Delete the files in `evals/results` to
+start over.

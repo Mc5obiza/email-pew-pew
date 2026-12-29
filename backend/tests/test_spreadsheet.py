@@ -1,11 +1,11 @@
 from io import BytesIO
 
-from openpyxl import Workbook
-from fastapi.testclient import TestClient
 import pytest
+from fastapi.testclient import TestClient
+from openpyxl import Workbook
 
 import main
-from helper.models import EmailOutput
+from helper.models import GeneratedEmail, ResumeSummary
 from helper.spreadsheet import read_internship_rows
 
 
@@ -13,7 +13,9 @@ def _workbook_bytes() -> bytes:
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Internships"
-    sheet.append(["Your specialty", "Internship subject", "Company name", "Contact email", "Country"])
+    sheet.append(
+        ["Your specialty", "Internship subject", "Company name", "Contact email", "Country"]
+    )
     sheet.append(["BIO", "Cell analysis", "Example Lab", "contact@example.com", "Morocco"])
     sheet.append(["IT", "Software internship", "Example Tech", "invalid-email", "France"])
     output = BytesIO()
@@ -86,7 +88,7 @@ def test_bulk_route_generates_personalized_drafts_for_filtered_rows(monkeypatch)
     def fake_invoke(state):
         generated_states.append(state)
         return {
-            "email_final": EmailOutput(
+            "email_final": GeneratedEmail(
                 subject="Internship application",
                 greeting="Hello,",
                 body="I am interested in the Cell analysis internship at Example Lab.",
@@ -94,12 +96,13 @@ def test_bulk_route_generates_personalized_drafts_for_filtered_rows(monkeypatch)
             )
         }
 
-    monkeypatch.setattr(main, "extract_resume_text", lambda upload: "resume details")
-    monkeypatch.setattr(main, "email_graph", type("Graph", (), {"invoke": staticmethod(fake_invoke)})())
+    monkeypatch.setattr(main, "summarize_resume", lambda text: ResumeSummary())
+    graph = type("Graph", (), {"invoke": staticmethod(fake_invoke)})()
+    monkeypatch.setattr(main, "email_graph", graph)
 
     with TestClient(main.app) as client:
         response = client.post(
-            "/generate-bulk-emails/from-files",
+            "/bulk-jobs",
             files={
                 "resume_file": ("resume.txt", b"resume details", "text/plain"),
                 "spreadsheet_file": (
@@ -110,13 +113,12 @@ def test_bulk_route_generates_personalized_drafts_for_filtered_rows(monkeypatch)
             },
             data={"filter_text": "morocco", "sender_name": "Applicant"},
         )
+        assert response.status_code == 202
+        assert response.json()["skipped"] == []
+        events = client.get(f"/bulk-jobs/{response.json()['job_id']}/events").text
 
-    assert response.status_code == 200
-    result = response.json()
-    assert result["skipped"] == []
-    assert len(result["drafts"]) == 1
-    assert result["drafts"][0]["recipient"] == "contact@example.com"
-    assert result["drafts"][0]["company"] == "Example Lab"
+    assert '"recipient": "contact@example.com"' in events
+    assert '"company": "Example Lab"' in events
     assert len(generated_states) == 1
     assert generated_states[0]["sender_name"] == "Applicant"
     assert "Internship subject: Cell analysis" in generated_states[0]["company_description"]

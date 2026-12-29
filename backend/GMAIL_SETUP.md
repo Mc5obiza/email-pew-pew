@@ -32,7 +32,8 @@ Without an NVIDIA key, the backend uses OpenRouter with `OPENROUTER_API_KEY` (or
 `OPENAI_API_KEY`) and `OPENROUTER_MODEL`, which defaults to `openai/gpt-4o-mini`.
 
 `LLM_TEMPERATURE` defaults to `0.4`. `LLM_MAX_TOKENS` caps each model response
-and defaults to `2000`.
+and defaults to `2000`. `NVIDIA_REQUESTS_PER_MINUTE` spaces out requests to stay
+under the free quota and defaults to `60`; lower it if batches report rate limits.
 
 ## Create the local `.env`
 
@@ -78,19 +79,24 @@ company, and contact-email columns. An optional filter searches every cell in a
 row (for example, `BIO`, `Maroc`, or `AI`); leave it blank to include all valid
 rows. Each matching row gets its own personalized email based on the internship
 details and your resume. Rows without a company, subject, or valid contact
-email are listed as skipped. If the model fails on a row, that row is listed as
-failed and the other drafts are kept; after three failures in a row the remaining
-rows are not attempted.
+email are listed as skipped.
+
+Drafts are written three at a time (`BULK_CONCURRENCY`) and appear as soon as they
+are ready. You can stop a batch and retry failed rows. After three failures in a
+row the remaining rows are not attempted. Batches are kept in memory only: a
+backend restart clears them, and finished batches expire after an hour.
+
+Every draft lists the claims it makes about you with the resume line that proves
+each one. Select the drafts you want and choose **Send selected**; nothing is sent
+without that confirmation.
+
+The app remembers who you emailed as keyed hashes, not as addresses. A second email
+to the same contact is blocked until you choose **Send anyway**. If the connection
+breaks while sending, the contact is treated as possibly emailed: check Gmail Sent
+mail before sending again.
 
 Emails include your Step 1 resume as an attachment (up to 2.5 MB) unless you
 clear **Attach resume**.
-
-Choose **Generate drafts; I review and approve each email** to edit and send
-each email separately. Alternatively, choose automatic sending to send each
-generated email without individual review. Automatic mode requires a connected
-Gmail account and asks for confirmation before starting; if sending fails, the
-batch stops and reports where it stopped. Check Gmail Sent mail before retrying
-an email if delivery could not be confirmed.
 
 For deployment, store environment variables in the hosting provider's secret
 settings, not in the local `.env`. Configure the deployed callback URL, frontend

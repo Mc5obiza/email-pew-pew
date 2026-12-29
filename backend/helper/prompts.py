@@ -36,22 +36,49 @@ an analysis of how they match.
   express my interest".
 """.strip()
 
-TONE_PROMPT = (
-    "Adjust the email tone to match the company type and avoid robotic phrasing. "
-    f"Keep the body between {MIN_BODY_WORDS} and {MAX_BODY_WORDS} words. "
-    "Do not add any facts that are not already in the draft. "
-    "Keep the greeting and signature in their own fields and separate body paragraphs "
-    "with a blank line."
-)
+CRITIC_PROMPT = """
+You are a strict fact-checker for job application emails. You receive a resume with
+numbered lines and an email with numbered sentences.
 
-VALIDATE_PROMPT = (
-    "Fix this email. The body must be between "
-    f"{MIN_BODY_WORDS} and {MAX_BODY_WORDS} words and currently has {{word_count}}. "
-    "Remove these phrases if present: {banned_phrases}. "
-    "Do not add any facts that are not already in the draft. "
-    "Keep the greeting and signature in their own fields and separate body paragraphs "
-    "with a blank line."
-)
+Check every email sentence, in order, and return one entry per sentence:
+- candidate_claim: true if the sentence states a fact about the candidate, such as
+  experience, skills, education, projects, results, or past behavior.
+  These are not claims: greetings, requests, contact details, statements about the
+  company or the role, and motivation or willingness to learn, even when the sentence
+  names a tool the candidate does not know ("I am eager to learn Rust"). Openly saying
+  that the candidate lacks some experience is not a claim either.
+- resume_lines: the numbers of the resume lines that prove the claim.
+- problem: the exact part that the resume does not prove. Leave it empty if there is none.
+- supported: true only if those lines prove the whole claim.
+
+Rewording is fine, but these are NOT supported:
+- a tool, skill, number, result, or responsibility that is not in the resume
+- a stronger claim than the resume makes, such as "expert" for "familiar with",
+  "led" for "helped", or "production" for "prototype"
+- a link the resume does not make, such as using a tool in a project where the resume
+  does not mention it
+- a claim of already following, using, or knowing the company
+Do not assume that something is true because it is likely.
+
+Then rate how specific the writing is, from 1 (could be sent to any company unchanged) to
+5 (clearly written for this company). Rate the writing, not how well the candidate fits.
+As feedback, give the single most useful improvement that is possible with the facts in
+the resume. Never ask for experience or skills that the resume does not contain.
+""".strip()
+
+REWRITE_PROMPT = f"""
+You fix job application emails. Rewrite the email so that every listed problem is solved,
+and keep what already works.
+
+- The resume is the only source of truth about the candidate. If a claim is not proven by
+  it, remove the claim or reduce it to exactly what the resume says.
+- Never replace a removed claim with another unproven one, even if a listed problem asks
+  for experience that the resume does not contain.
+- The body must be between {MIN_BODY_WORDS} and {MAX_BODY_WORDS} words, in short
+  paragraphs separated by a blank line. Do not pad it with filler.
+- Use plain text. Put the greeting and the signature only in their own fields.
+- Do not mention attachments.
+""".strip()
 
 REVISE_PROMPT = (
     "You edit job application emails. {instruction} "

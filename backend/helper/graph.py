@@ -1,31 +1,30 @@
-from typing import Any, Dict
+import re
+from typing import Any, Dict, cast
 
-from fastapi import HTTPException
 from langchain_core.prompts import ChatPromptTemplate
-from langgraph.graph import END, StateGraph
+from langgraph.graph import END, START, StateGraph
 
+from .critic import build_critic_chain, review_email, review_rank
 from .llm import get_llm
-from .models import CompanySummary, EmailOutput, GraphState, MatchSummary, ResumeSummary
-from .prompts import (
-    MAX_BODY_WORDS,
-    MIN_BODY_WORDS,
-    SYSTEM_PROMPT,
-    TONE_PROMPT,
-    VALIDATE_PROMPT,
+from .models import (
+    CompanySummary,
+    EmailOutput,
+    GeneratedEmail,
+    GraphState,
+    MatchSummary,
+    ResumeSummary,
 )
-from .utils import word_count
-
-BANNED_PHRASES = [
-    "I am writing this email to",
-    "Please find attached",
-    "I would like to express my interest",
-]
+from .prompts import REWRITE_PROMPT, SYSTEM_PROMPT
 
 
-def build_email_graph() -> Any:
-    llm = get_llm()
+MAX_REWRITES = 2
+_SIGN_OFF = re.compile(
+    r"\n\s*(?:(?:best|kind|warm) regards|regards|sincerely|best)\s*,?\s*$", re.IGNORECASE
+)
 
-    resume_prompt = ChatPromptTemplate.from_messages(
+
+def summarize_resume(resume_text: str) -> ResumeSummary:
+    prompt = ChatPromptTemplate.from_messages(
         [
             (
                 "system",
@@ -35,7 +34,22 @@ def build_email_graph() -> Any:
             ("human", "Resume text:\n{resume_text}"),
         ]
     )
-    resume_chain = resume_prompt | llm.with_structured_output(ResumeSummary)
+    chain = prompt | get_llm().with_structured_output(ResumeSummary)
+    return cast(ResumeSummary, chain.invoke({"resume_text": resume_text}))
+
+
+def _without_repeated_signature(email: EmailOutput) -> EmailOutput:
+    """Some models repeat the sign-off or signature at the end of the body."""
+    body = email.body.strip()
+    signature = email.signature.strip()
+    if signature and body.endswith(signature):
+        body = body.removesuffix(signature).rstrip()
+    body = _SIGN_OFF.sub("", body).rstrip()
+    return email.model_copy(update={"body": body})
+
+
+def build_email_graph() -> Any:
+    llm = get_llm()
 
     company_prompt = ChatPromptTemplate.from_messages(
         [
@@ -80,28 +94,26 @@ def build_email_graph() -> Any:
     )
     draft_chain = draft_prompt | llm.with_structured_output(EmailOutput)
 
-    tone_prompt = ChatPromptTemplate.from_messages(
+    rewrite_prompt = ChatPromptTemplate.from_messages(
         [
-            ("system", TONE_PROMPT),
-            ("human", "Company tone: {tone}\n\nEmail draft: {email_draft}"),
+            ("system", REWRITE_PROMPT),
+            (
+                "human",
+                "Resume:\n{resume_text}\n\n"
+                "Company summary: {company_summary}\n\n"
+                "Subject: {subject}\nGreeting: {greeting}\nBody:\n{body}\n\n"
+                "Signature: {signature}\n\n"
+                "Problems to solve:\n{issues}",
+            ),
         ]
     )
-    tone_chain = tone_prompt | llm.with_structured_output(EmailOutput)
-
-    validate_prompt = ChatPromptTemplate.from_messages(
-        [
-            ("system", VALIDATE_PROMPT),
-            ("human", "Email draft: {email_draft}"),
-        ]
-    )
-    validate_chain = validate_prompt | llm.with_structured_output(EmailOutput)
+    rewrite_chain = rewrite_prompt | llm.with_structured_output(EmailOutput)
+    critic_chain = build_critic_chain(llm)
 
     def parse_resume(state: GraphState) -> Dict[str, Any]:
         # Bulk generation passes the summary in so one resume is analyzed only once.
-        if state.get("resume_summary") is not None:
-            return {"resume_summary": state["resume_summary"]}
-        result = resume_chain.invoke({"resume_text": state["resume_text"]})
-        return {"resume_summary": result}
+        summary = state.get("resume_summary") or summarize_resume(state["resume_text"])
+        return {"resume_summary": summary}
 
     def analyze_company(state: GraphState) -> Dict[str, Any]:
         result = company_chain.invoke(
@@ -119,7 +131,7 @@ def build_email_graph() -> Any:
         return {"match_summary": result}
 
     def draft_email(state: GraphState) -> Dict[str, Any]:
-        result = draft_chain.invoke(
+        email = draft_chain.invoke(
             {
                 "resume_text": state["resume_text"],
                 "resume_summary": state["resume_summary"],
@@ -129,61 +141,67 @@ def build_email_graph() -> Any:
                 "sender_email": state.get("sender_email") or "",
             }
         )
-        return {"email_draft": result}
+        return {"drafts": [_without_repeated_signature(cast(EmailOutput, email))]}
 
-    def optimize_tone(state: GraphState) -> Dict[str, Any]:
-        fallback_company = CompanySummary(
-            focus="",
-            technologies=[],
-            requirements=[],
+    def critique_email(state: GraphState) -> Dict[str, Any]:
+        review = review_email(
+            critic_chain,
+            state["resume_text"],
+            state["company_description"],
+            state["drafts"][-1],
         )
-        tone = (state.get("company_summary") or fallback_company).tone
-        result = tone_chain.invoke({"tone": tone, "email_draft": state["email_draft"]})
-        return {"email_draft": result}
+        return {"reviews": [review]}
+
+    def needs_rewrite(state: GraphState) -> str:
+        if state["reviews"][-1].issues and len(state["drafts"]) <= MAX_REWRITES:
+            return "rewrite_email"
+        return "finalize_email"
+
+    def rewrite_email(state: GraphState) -> Dict[str, Any]:
+        draft = state["drafts"][-1]
+        email = rewrite_chain.invoke(
+            {
+                "resume_text": state["resume_text"],
+                "company_summary": state["company_summary"],
+                "issues": "\n".join(f"- {issue}" for issue in state["reviews"][-1].issues),
+                **draft.model_dump(),
+            }
+        )
+        return {"drafts": [_without_repeated_signature(cast(EmailOutput, email))]}
 
     def finalize_email(state: GraphState) -> Dict[str, Any]:
-        email = state.get("email_draft")
-        if email is None:
-            raise HTTPException(status_code=500, detail="Email draft missing.")
-
-        body_words = word_count(email.body)
-        needs_fix = any(phrase.lower() in email.body.lower() for phrase in BANNED_PHRASES)
-        needs_fix = needs_fix or not MIN_BODY_WORDS <= body_words <= MAX_BODY_WORDS
-
-        if needs_fix:
-            email = validate_chain.invoke(
-                {
-                    "email_draft": email,
-                    "word_count": body_words,
-                    "banned_phrases": "; ".join(BANNED_PHRASES),
-                }
+        # A rewrite can be worse than the draft it replaces, so keep the best one.
+        email, review = min(
+            zip(state["drafts"], state["reviews"], strict=True),
+            key=lambda pair: review_rank(pair[1]),
+        )
+        return {
+            "email_final": GeneratedEmail(
+                **email.model_dump(),
+                claims=review.claims,
+                score=review.score,
+                rewrites=len(state["drafts"]) - 1,
             )
-
-        # Some models repeat the signature at the end of the body.
-        signature = email.signature.strip()
-        if signature and email.body.rstrip().endswith(signature):
-            email.body = email.body.rstrip().removesuffix(signature).rstrip()
-
-        resume_text = (state.get("resume_text") or "").strip()
-        if resume_text and resume_text in email.body:
-            email.body = email.body.replace(resume_text, "").strip()
-
-        return {"email_final": email}
+        }
 
     graph = StateGraph(GraphState)
     graph.add_node("parse_resume", parse_resume)
     graph.add_node("analyze_company", analyze_company)
     graph.add_node("match_relevance", match_relevance)
     graph.add_node("draft_email", draft_email)
-    graph.add_node("optimize_tone", optimize_tone)
+    graph.add_node("critique_email", critique_email)
+    graph.add_node("rewrite_email", rewrite_email)
     graph.add_node("finalize_email", finalize_email)
 
-    graph.set_entry_point("parse_resume")
-    graph.add_edge("parse_resume", "analyze_company")
-    graph.add_edge("analyze_company", "match_relevance")
+    graph.add_edge(START, "parse_resume")
+    graph.add_edge(START, "analyze_company")
+    graph.add_edge(["parse_resume", "analyze_company"], "match_relevance")
     graph.add_edge("match_relevance", "draft_email")
-    graph.add_edge("draft_email", "optimize_tone")
-    graph.add_edge("optimize_tone", "finalize_email")
+    graph.add_edge("draft_email", "critique_email")
+    graph.add_conditional_edges(
+        "critique_email", needs_rewrite, ["rewrite_email", "finalize_email"]
+    )
+    graph.add_edge("rewrite_email", "critique_email")
     graph.add_edge("finalize_email", END)
 
     return graph.compile()

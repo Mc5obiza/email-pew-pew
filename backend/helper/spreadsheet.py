@@ -7,6 +7,8 @@ from zipfile import BadZipFile
 from openpyxl import load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
 
+from .uploads import require_reasonable_archive
+
 
 def _normalized(value: Any) -> str:
     text = unicodedata.normalize("NFKD", str(value or ""))
@@ -44,10 +46,16 @@ def _cell_text(value: Any) -> str:
     return str(value).strip()
 
 
+def _cell_at(values: Tuple[Any, ...], index: int) -> str:
+    """Rows can be shorter than the header row."""
+    return _cell_text(values[index]) if index < len(values) else ""
+
+
 def read_internship_rows(
     content: bytes,
     filter_text: str = "",
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    require_reasonable_archive(content)
     try:
         workbook = load_workbook(BytesIO(content), read_only=True, data_only=True)
     except (BadZipFile, InvalidFileException, OSError, ValueError) as error:
@@ -84,9 +92,9 @@ def read_internship_rows(
                 if query and query not in _normalized(row_text):
                     continue
 
-                company = _cell_text(values[indexes["company"]] if indexes["company"] < len(values) else "")
-                subject = _cell_text(values[indexes["subject"]] if indexes["subject"] < len(values) else "")
-                recipient = _cell_text(values[indexes["email"]] if indexes["email"] < len(values) else "")
+                company = _cell_at(values, indexes["company"])
+                subject = _cell_at(values, indexes["subject"])
+                recipient = _cell_at(values, indexes["email"])
                 reason = None
                 if not company:
                     reason = "Missing company name"
@@ -108,8 +116,10 @@ def read_internship_rows(
 
                 details = []
                 for column, header in enumerate(header_values):
-                    if column < len(values) and _cell_text(values[column]):
-                        details.append(f"{_cell_text(header) or f'Column {column + 1}'}: {_cell_text(values[column])}")
+                    value = _cell_at(values, column)
+                    if value:
+                        label = _cell_text(header) or f"Column {column + 1}"
+                        details.append(f"{label}: {value}")
 
                 matched.append(
                     {

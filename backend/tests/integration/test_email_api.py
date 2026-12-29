@@ -1,3 +1,4 @@
+import json
 from io import BytesIO
 
 import pytest
@@ -6,7 +7,13 @@ from langchain_core.runnables import RunnableLambda
 from openpyxl import Workbook
 
 import main
-from helper.models import EmailOutput, ResumeSummary
+from helper.models import (
+    ClaimEvidence,
+    Critique,
+    GeneratedEmail,
+    ResumeSummary,
+    SentenceCheck,
+)
 
 
 pytestmark = pytest.mark.integration
@@ -15,11 +22,16 @@ pytestmark = pytest.mark.integration
 class FakeEmailGraph:
     def __init__(self) -> None:
         self.states = []
-        self.email = EmailOutput(
+        self.email = GeneratedEmail(
             subject="Internship application",
             greeting="Hello,",
             body="I am interested in the internship.",
             signature="Best regards",
+            claims=[
+                ClaimEvidence(
+                    sentence="I know Python.", status="supported", evidence=["Python developer"]
+                )
+            ],
         )
 
     def invoke(self, state):
@@ -80,7 +92,7 @@ def _workbook(row_count: int) -> bytes:
 
 def _post_bulk(client: TestClient, row_count: int):
     return client.post(
-        "/generate-bulk-emails/from-files",
+        "/bulk-jobs",
         files={
             "resume_file": ("resume.txt", b"Python developer", "text/plain"),
             "spreadsheet_file": ("rows.xlsx", _workbook(row_count), "application/octet-stream"),
@@ -88,63 +100,94 @@ def _post_bulk(client: TestClient, row_count: int):
     )
 
 
-class FailingGraph(FakeEmailGraph):
-    def __init__(self, failing_companies) -> None:
-        super().__init__()
-        self.failing_companies = failing_companies
+def _stream_rows(client: TestClient, job_id: str) -> list:
+    """Read the event stream to its end and return the last state of every row."""
+    text = client.get(f"/bulk-jobs/{job_id}/events").text
+    assert text.rstrip().endswith("event: finished\ndata: {}")
+    rows = {}
+    for line in text.splitlines():
+        if line.startswith("data: ") and "rows" in line:
+            rows.update({row["index"]: row for row in json.loads(line[6:])["rows"]})
+    return [rows[index] for index in sorted(rows)]
 
+
+class FlakyGraph(FakeEmailGraph):
     def invoke(self, state):
-        result = super().invoke(state)
-        company = state["company_description"].splitlines()[0].removeprefix("Company: ")
-        if company in self.failing_companies:
+        if "Company: Company 2\n" in state["company_description"] and self.broken:
             raise RuntimeError("provider error with internal details")
-        return {**result, "resume_summary": ResumeSummary(skills=["Python"])}
+        return super().invoke(state)
+
+    broken = True
 
 
-def test_bulk_keeps_other_drafts_when_one_row_fails(monkeypatch) -> None:
-    graph = FailingGraph({"Company 2"})
+def test_bulk_job_streams_results_and_retries_a_failed_row(monkeypatch) -> None:
+    graph = FlakyGraph()
     monkeypatch.setattr(main, "email_graph", graph)
+    monkeypatch.setattr(main, "summarize_resume", lambda text: ResumeSummary(skills=[text]))
 
     with TestClient(main.app) as client:
         response = _post_bulk(client, 3)
+        assert response.status_code == 202
+        assert response.json()["total"] == 3
+        job_id = response.json()["job_id"]
+
+        rows = _stream_rows(client, job_id)
+        assert [row["status"] for row in rows] == ["done", "failed", "done"]
+        assert "internal details" not in rows[1]["error"]
+        assert rows[0]["email"]["claims"][0]["evidence"] == ["Python developer"]
+
+        graph.broken = False
+        assert client.post(f"/bulk-jobs/{job_id}/retry?index=1").json() == {"queued": 1}
+        assert [row["status"] for row in _stream_rows(client, job_id)] == ["done"] * 3
+
+    assert graph.states[0]["resume_summary"] == ResumeSummary(skills=["Python developer"])
+
+
+@pytest.mark.parametrize(
+    ("method", "path"), [("GET", "events"), ("POST", "retry"), ("POST", "stop")]
+)
+def test_unknown_bulk_job_returns_not_found(method, path) -> None:
+    with TestClient(main.app) as client:
+        assert client.request(method, f"/bulk-jobs/unknown/{path}").status_code == 404
+
+
+def test_check_email_links_an_edited_draft_to_the_resume(monkeypatch) -> None:
+    critique = Critique(
+        sentences=[
+            SentenceCheck(
+                sentence=1, candidate_claim=True, resume_lines=[1], problem="", supported=True
+            )
+        ],
+        feedback="",
+        score=3,
+    )
+    monkeypatch.setattr(main, "get_llm", lambda: None)
+    monkeypatch.setattr(
+        main, "build_critic_chain", lambda llm: RunnableLambda(lambda _: critique)
+    )
+
+    with TestClient(main.app) as client:
+        response = client.post(
+            "/check-email",
+            files={"resume_file": ("resume.txt", b"Python developer", "text/plain")},
+            data={"body": "I am a Python developer."},
+        )
 
     assert response.status_code == 200
-    result = response.json()
-    assert [draft["company"] for draft in result["drafts"]] == ["Company 1", "Company 3"]
-    assert [row["company"] for row in result["failed"]] == ["Company 2"]
-    assert "internal details" not in response.text
+    assert response.json()["claims"][0]["evidence"] == ["Python developer"]
 
 
-def test_bulk_analyzes_the_resume_once(monkeypatch) -> None:
-    graph = FailingGraph({"Company 2"})
-    monkeypatch.setattr(main, "email_graph", graph)
+def test_generation_failure_hides_provider_details(monkeypatch) -> None:
+    monkeypatch.setattr(main, "email_graph", FlakyGraph())
 
     with TestClient(main.app) as client:
-        _post_bulk(client, 4)
-
-    summaries = [state["resume_summary"] for state in graph.states]
-    assert summaries == [None] + [ResumeSummary(skills=["Python"])] * 3
-
-
-def test_bulk_stops_calling_the_model_after_repeated_failures(monkeypatch) -> None:
-    graph = FailingGraph({f"Company {number}" for number in range(2, 7)})
-    monkeypatch.setattr(main, "email_graph", graph)
-
-    with TestClient(main.app) as client:
-        response = _post_bulk(client, 6)
-
-    assert len(graph.states) == 4
-    assert len(response.json()["drafts"]) == 1
-    assert len(response.json()["failed"]) == 5
-
-
-def test_bulk_reports_an_error_when_every_row_fails(monkeypatch) -> None:
-    monkeypatch.setattr(main, "email_graph", FailingGraph({"Company 1"}))
-
-    with TestClient(main.app) as client:
-        response = _post_bulk(client, 1)
+        response = client.post(
+            "/generate-email",
+            json={"resume_text": "Python", "company_description": "Company: Company 2\n"},
+        )
 
     assert response.status_code == 502
+    assert "internal details" not in response.text
 
 
 def test_missing_api_key_is_reported_clearly(monkeypatch) -> None:

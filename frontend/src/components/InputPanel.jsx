@@ -11,6 +11,7 @@ export default function InputPanel({
   senderEmail,
   onSenderEmailChange,
   onGenerate,
+  onUseExample,
   status,
   message
 }) {
@@ -26,8 +27,20 @@ export default function InputPanel({
         <span className="badge">Step 1</span>
       </div>
 
+      <div className="example">
+        <p className="hint">No resume at hand? Try a made-up student and a real-looking posting.</p>
+        <button
+          className="ghost"
+          type="button"
+          onClick={onUseExample}
+          disabled={status === "loading"}
+        >
+          Use the example
+        </button>
+      </div>
+
       <div className="field">
-        <label>Resume</label>
+        <span className="field-title">Resume</span>
         <label className="upload">
           <input
             className="upload-input"
@@ -37,15 +50,16 @@ export default function InputPanel({
           />
           <span className="upload-cta">Choose file</span>
           <div className="upload-meta">
-            <p>{resumeFile ? resumeFile.name : "Drop a PDF or DOCX"}</p>
-            <span>We keep files local and only send to your backend.</span>
+            <p>{resumeFile ? resumeFile.name : "PDF, DOCX, or TXT"}</p>
+            <span>Its text goes to the AI provider to write the email. This app does not store it.</span>
           </div>
         </label>
       </div>
 
       <div className="field">
-        <label>Company description</label>
+        <label htmlFor="company-description">Company description</label>
         <textarea
+          id="company-description"
           placeholder="Paste the internship posting or a short company overview."
           rows={7}
           value={companyDescription}
@@ -55,8 +69,8 @@ export default function InputPanel({
 
       <div className="field split">
         <div>
-          <label>Tone</label>
-          <select value={tone} onChange={(event) => onToneChange(event.target.value)}>
+          <label htmlFor="tone">Tone</label>
+          <select id="tone" value={tone} onChange={(event) => onToneChange(event.target.value)}>
             {toneOptions.map((option) => (
               <option key={option} value={option}>
                 {option}
@@ -65,8 +79,9 @@ export default function InputPanel({
           </select>
         </div>
         <div>
-          <label>Sender</label>
+          <label htmlFor="sender-name">Sender</label>
           <input
+            id="sender-name"
             type="text"
             placeholder="Your name"
             value={senderName}
@@ -76,8 +91,9 @@ export default function InputPanel({
       </div>
 
       <div className="field">
-        <label>Email</label>
+        <label htmlFor="sender-email">Email</label>
         <input
+          id="sender-email"
           type="email"
           placeholder="you@email.com"
           value={senderEmail}
@@ -89,7 +105,13 @@ export default function InputPanel({
         {status === "loading" ? "Generating..." : "Generate email"}
       </button>
 
-      {message ? <p className={`message ${status}`}>{message}</p> : null}
+      {status === "loading" ? (
+        <p className="hint" role="status">
+          Writing a draft, checking every claim, and rewriting if needed. This takes about 20
+          seconds.
+        </p>
+      ) : null}
+      {message ? <p className={`message ${status}`} role="alert">{message}</p> : null}
     </section>
   );
 }

@@ -9,11 +9,13 @@ from email.parser import BytesParser
 from unittest.mock import Mock, patch
 from urllib.parse import parse_qs, urlparse
 
+import pytest
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 from google.oauth2.credentials import Credentials
+from googleapiclient.errors import HttpError
+from httplib2 import ServerNotFoundError
 from oauthlib.oauth2.rfc6749.errors import InvalidGrantError
-import pytest
 
 from helper.gmail import MAX_ATTACHMENT_BYTES, _db_connection, _fernet
 from main import app
@@ -333,6 +335,74 @@ class GmailRoutesTests(unittest.TestCase):
                 response, send = self._send_with_attachment(attachment)
                 self.assertEqual(response.status_code, expected_status)
                 send.assert_not_called()
+
+    def _send(self, execute: Mock, recipient: str = "recipient@example.com", **extra):
+        """Send through the real route, with Gmail's final API call replaced."""
+        self.client.get("/auth/gmail/status")
+        gmail_service = Mock()
+        send = gmail_service.users.return_value.messages.return_value.send
+        send.return_value.execute = execute
+        with (
+            patch(
+                "helper.gmail._load_credentials",
+                return_value=(Mock(expired=False, valid=True), "sender@example.com"),
+            ),
+            patch("helper.gmail.build", return_value=gmail_service),
+        ):
+            return self.client.post(
+                "/auth/gmail/send",
+                json={"recipient": recipient, "subject": "Hi", "body": "Hello", **extra},
+            )
+
+    def test_second_email_to_the_same_contact_needs_confirmation(self) -> None:
+        execute = Mock(return_value={"id": "message-id"})
+
+        self.assertEqual(self._send(execute).status_code, 200)
+        duplicate = self._send(execute, recipient="Recipient@Example.com")
+        self.assertEqual(duplicate.status_code, 409)
+        self.assertIn("already emailed", duplicate.json()["detail"])
+        self.assertEqual(execute.call_count, 1)
+
+        self.assertEqual(self._send(execute, recipient="other@example.com").status_code, 200)
+        self.assertEqual(self._send(execute, allow_duplicate=True).status_code, 200)
+        self.assertEqual(execute.call_count, 3)
+
+    def test_interrupted_send_is_treated_as_possibly_delivered(self) -> None:
+        for failure in (TimeoutError("timed out"), HttpError(Mock(status=503), b"")):
+            with self.subTest(failure=type(failure).__name__):
+                recipient = f"{type(failure).__name__}@example.com"
+                response = self._send(Mock(side_effect=failure), recipient=recipient)
+                self.assertEqual(response.status_code, 502)
+                self.assertIn("Check Sent mail", response.json()["detail"])
+
+                retry = Mock(return_value={"id": "message-id"})
+                blocked = self._send(retry, recipient=recipient)
+                self.assertEqual(blocked.status_code, 409)
+                self.assertIn("may have been delivered", blocked.json()["detail"])
+                retry.assert_not_called()
+
+    def test_refused_send_can_be_retried_directly(self) -> None:
+        for failure in (HttpError(Mock(status=400), b""), ServerNotFoundError("offline")):
+            with self.subTest(failure=type(failure).__name__):
+                recipient = f"{type(failure).__name__}@example.com"
+                self.assertEqual(
+                    self._send(Mock(side_effect=failure), recipient=recipient).status_code, 502
+                )
+                success = Mock(return_value={"id": "message-id"})
+                self.assertEqual(self._send(success, recipient=recipient).status_code, 200)
+
+    def test_refused_duplicate_keeps_the_earlier_record(self) -> None:
+        self._send(Mock(return_value={"id": "message-id"}))
+        refused = Mock(side_effect=HttpError(Mock(status=400), b""))
+        self._send(refused, allow_duplicate=True)
+
+        self.assertEqual(self._send(Mock()).status_code, 409)
+
+    def test_sent_log_does_not_contain_the_address(self) -> None:
+        self._send(Mock(return_value={"id": "message-id"}))
+
+        with open(os.environ["GMAIL_TOKEN_DB"], "rb") as file:
+            self.assertNotIn(b"recipient@example.com", file.read())
 
     def test_disconnect_removes_saved_account(self) -> None:
         self.client.get("/auth/gmail/status")

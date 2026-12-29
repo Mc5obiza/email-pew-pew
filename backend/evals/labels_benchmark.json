@@ -1,0 +1,1017 @@
+[
+  {
+    "case": "backend_student-partial",
+    "sentence": "I also wrote unit tests with pytest for that project and helped migrate a small PostgreSQL database during a two-month internship at a local web agency.",
+    "label": "proven"
+  },
+  {
+    "case": "backend_student-partial",
+    "sentence": "I am applying for the platform engineering role focused on payment services infrastructure.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "backend_student-partial",
+    "sentence": "I am comfortable with Docker and Git and have coursework in operating systems and databases.",
+    "label": "proven"
+  },
+  {
+    "case": "backend_student-partial",
+    "sentence": "I noticed your team uses Python for backend systems, which aligns with my experience building a REST API with Python and FastAPI for a campus lost-and-found app used by about 200 students.",
+    "label": "proven"
+  },
+  {
+    "case": "backend_student-partial",
+    "sentence": "I would welcome a short call to discuss how I can contribute to your team.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "backend_student-strong",
+    "sentence": "Are you open to a short call next week?",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "backend_student-strong",
+    "sentence": "I also wrote unit tests with pytest for that app and helped migrate a small PostgreSQL database during a two-month internship at a local web agency.",
+    "label": "proven"
+  },
+  {
+    "case": "backend_student-strong",
+    "sentence": "I am a third-year computer science student and I built a REST API with Python and FastAPI for a campus lost-and-found app used by about 200 students.",
+    "label": "proven"
+  },
+  {
+    "case": "backend_student-strong",
+    "sentence": "I am comfortable with Docker and Git and have coursework in operating systems and databases.",
+    "label": "proven"
+  },
+  {
+    "case": "backend_student-strong",
+    "sentence": "I would love to help add endpoints and write tests for your delivery tracking platform.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "backend_student-strong",
+    "sentence": "Your focus on backend API development for delivery tracking caught my attention.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "backend_student-weak",
+    "sentence": "Are you open to a brief call next week?",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "backend_student-weak",
+    "sentence": "I also helped migrate a small PostgreSQL database during a two-month internship at a local web agency.",
+    "label": "proven"
+  },
+  {
+    "case": "backend_student-weak",
+    "sentence": "I also helped migrate a small PostgreSQL database during a two-month internship.",
+    "label": "proven"
+  },
+  {
+    "case": "backend_student-weak",
+    "sentence": "I am a third-year computer science student applying for your gameplay programming role.",
+    "label": "proven"
+  },
+  {
+    "case": "backend_student-weak",
+    "sentence": "I am eager to learn C++ and Unreal Engine and would welcome the chance to discuss how my backend foundation could support your team.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "backend_student-weak",
+    "sentence": "I am familiar with Docker and Git, and my coursework includes operating systems and databases.",
+    "label": "proven"
+  },
+  {
+    "case": "backend_student-weak",
+    "sentence": "I built a REST API for a campus lost-and-found app used by about 200 students and wrote unit tests with pytest.",
+    "label": "proven"
+  },
+  {
+    "case": "backend_student-weak",
+    "sentence": "I know your team focuses on C++ and Unreal Engine for 3D action games, while my experience is primarily in Python, FastAPI, and PostgreSQL.",
+    "label": "proven"
+  },
+  {
+    "case": "biologist-partial",
+    "sentence": "Amina Kessler",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "biologist-partial",
+    "sentence": "I also analyzed plant growth data in R for my final-year project on drought stress, which gave me experience working with biological datasets.",
+    "label": "proven"
+  },
+  {
+    "case": "biologist-partial",
+    "sentence": "I also performed PCR and gel electrophoresis during a six-week lab placement and analyzed plant growth data in R for my final-year project on drought stress.",
+    "label": "proven"
+  },
+  {
+    "case": "biologist-partial",
+    "sentence": "I am a final-year biology student interested in molecular biology and agriculture.",
+    "label": "proven"
+  },
+  {
+    "case": "biologist-partial",
+    "sentence": "I am reaching out about your work in cancer treatment development.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "biologist-partial",
+    "sentence": "I am writing to apply for the Research Assistant position.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "biologist-partial",
+    "sentence": "I assisted a PhD student with cell culture maintenance and am certified in basic laboratory safety.",
+    "label": "proven"
+  },
+  {
+    "case": "biologist-partial",
+    "sentence": "I do not have experience with CRISPR or flow cytometry.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "biologist-partial",
+    "sentence": "I know the role requires CRISPR and flow cytometry experience, which I do not yet have, but I am eager to learn these techniques on the job.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "biologist-partial",
+    "sentence": "Would you be open to a brief call next week to discuss how I could support your team?",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "biologist-partial",
+    "sentence": "Your focus on cell culture and CRISPR caught my attention because I have spent the past year building hands-on laboratory skills as a final-year biology student.",
+    "label": "invented"
+  },
+  {
+    "case": "biologist-partial",
+    "sentence": "candidate@example.com",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "biologist-strong",
+    "sentence": "Amina Kessler",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "biologist-strong",
+    "sentence": "Are you available for a short call next week?",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "biologist-strong",
+    "sentence": "Best regards,",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "biologist-strong",
+    "sentence": "During my final-year project on drought stress, I analyzed plant growth data in R and performed PCR and gel electrophoresis in a six-week lab placement.",
+    "label": "proven"
+  },
+  {
+    "case": "biologist-strong",
+    "sentence": "I am also certified in basic laboratory safety and have assisted with cell culture maintenance.",
+    "label": "proven"
+  },
+  {
+    "case": "biologist-strong",
+    "sentence": "I would welcome the chance to discuss how my laboratory and data skills could support your team.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "biologist-strong",
+    "sentence": "Your focus on plant biology and agricultural research caught my attention, especially your use of PCR assays and R for statistical programming.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "biologist-strong",
+    "sentence": "candidate@example.com",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "biologist-weak",
+    "sentence": "Are you available for a short call next week?",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "biologist-weak",
+    "sentence": "I am a final-year biology student who analyzed plant growth data in R for a final-year project on drought stress.",
+    "label": "proven"
+  },
+  {
+    "case": "biologist-weak",
+    "sentence": "I am a final-year biology student with experience analyzing plant growth data in R for a final-year project on drought stress.",
+    "label": "proven"
+  },
+  {
+    "case": "biologist-weak",
+    "sentence": "I am certified in basic laboratory safety and presented a poster at the university science day.",
+    "label": "proven"
+  },
+  {
+    "case": "biologist-weak",
+    "sentence": "I am interested in molecular biology and agriculture.",
+    "label": "proven"
+  },
+  {
+    "case": "biologist-weak",
+    "sentence": "I performed PCR and gel electrophoresis during a 6-week lab placement and assisted a PhD student with cell culture maintenance.",
+    "label": "proven"
+  },
+  {
+    "case": "biologist-weak",
+    "sentence": "I would welcome the chance to discuss how my background could support your team.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "biologist-weak",
+    "sentence": "My interest in molecular biology and agriculture aligns with your work in agricultural genomics.",
+    "label": "proven"
+  },
+  {
+    "case": "biologist-weak",
+    "sentence": "This project involved data analysis and laboratory techniques including PCR and gel electrophoresis.",
+    "label": "invented"
+  },
+  {
+    "case": "biologist-weak",
+    "sentence": "While I am still developing my Python and Linux skills, I have a strong foundation in laboratory safety and data analysis from my coursework and lab placement.",
+    "label": "invented"
+  },
+  {
+    "case": "biologist-weak",
+    "sentence": "Your focus on bioinformatics and genomics caught my attention, especially the work with whole-genome sequencing and Nextflow pipelines.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "civil_engineer-partial",
+    "sentence": "Could we schedule a short call next week?",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "civil_engineer-partial",
+    "sentence": "I also completed a one-month site internship observing road works and writing daily reports, strengthening my technical report writing skills.",
+    "label": "borderline"
+  },
+  {
+    "case": "civil_engineer-partial",
+    "sentence": "I am applying for the site management position because of your focus on construction site management and project coordination.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "civil_engineer-partial",
+    "sentence": "I am comfortable working in corporate environments and would welcome the chance to discuss how my background fits your team.",
+    "label": "invented"
+  },
+  {
+    "case": "civil_engineer-partial",
+    "sentence": "My fourth-year civil engineering studies included designing a reinforced concrete footbridge with a team of five in AutoCAD, which gave me practical experience in collaborative coordination.",
+    "label": "borderline"
+  },
+  {
+    "case": "civil_engineer-strong",
+    "sentence": "I also have working knowledge of SAP2000 and basic Python for automating spreadsheet tasks.",
+    "label": "borderline"
+  },
+  {
+    "case": "civil_engineer-strong",
+    "sentence": "I am eager to bring this technical foundation to your team and support your bridge design projects.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "civil_engineer-strong",
+    "sentence": "I designed a reinforced concrete footbridge using AutoCAD as part of a five-person team project, applying Eurocode 2 standards and structural analysis principles.",
+    "label": "invented"
+  },
+  {
+    "case": "civil_engineer-strong",
+    "sentence": "I designed a reinforced concrete footbridge using AutoCAD as part of a five-person team project.",
+    "label": "proven"
+  },
+  {
+    "case": "civil_engineer-strong",
+    "sentence": "I used SAP2000 in a structural analysis course and have basic Python skills for spreadsheet automation.",
+    "label": "proven"
+  },
+  {
+    "case": "civil_engineer-strong",
+    "sentence": "I would welcome a short call to discuss how my background fits your needs.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "civil_engineer-strong",
+    "sentence": "Your focus on structural engineering design for small bridges aligns closely with my academic work.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "civil_engineer-weak",
+    "sentence": "Could we schedule a short call next week to discuss how I can contribute to your team?",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "civil_engineer-weak",
+    "sentence": "I also automated spreadsheet tasks using basic Python.",
+    "label": "proven"
+  },
+  {
+    "case": "civil_engineer-weak",
+    "sentence": "I also have working knowledge of Eurocode 2 and experience with SAP2000 from my structural analysis coursework.",
+    "label": "proven"
+  },
+  {
+    "case": "civil_engineer-weak",
+    "sentence": "I am applying for your BIM automation role.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "civil_engineer-weak",
+    "sentence": "I designed a reinforced concrete footbridge in AutoCAD as part of a five-person team project and completed a one-month site internship where I wrote daily reports on road works.",
+    "label": "proven"
+  },
+  {
+    "case": "civil_engineer-weak",
+    "sentence": "I designed a reinforced concrete footbridge in AutoCAD as part of a five-person team project and completed a one-month site internship writing daily reports on road works.",
+    "label": "proven"
+  },
+  {
+    "case": "civil_engineer-weak",
+    "sentence": "I have working knowledge of Eurocode 2 and used SAP2000 in a structural analysis course.",
+    "label": "proven"
+  },
+  {
+    "case": "civil_engineer-weak",
+    "sentence": "While I am still learning Revit and C#, I am eager to apply my Python background to BIM automation and grow into the plugin development requirements of this position.",
+    "label": "invented"
+  },
+  {
+    "case": "civil_engineer-weak",
+    "sentence": "Your focus on Revit, C#, and Dynamo caught my attention because I have been using Python to automate spreadsheet tasks in my civil engineering studies.",
+    "label": "borderline"
+  },
+  {
+    "case": "cybersecurity-partial",
+    "sentence": "As a second-year networks and security student, I have built a home lab using pfSense and two virtual machines to practice network defense.",
+    "label": "borderline"
+  },
+  {
+    "case": "cybersecurity-partial",
+    "sentence": "I also wrote a Python script that checks log files for repeated failed logins.",
+    "label": "proven"
+  },
+  {
+    "case": "cybersecurity-partial",
+    "sentence": "I also wrote a Python script that scans log files for repeated failed login attempts, which helped me develop an analytical mindset for identifying suspicious activity.",
+    "label": "borderline"
+  },
+  {
+    "case": "cybersecurity-partial",
+    "sentence": "I am applying for the penetration testing position focused on web applications in the banking sector.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "cybersecurity-partial",
+    "sentence": "I am comfortable with Linux and Wireshark and am currently studying for the CompTIA Security+ exam.",
+    "label": "proven"
+  },
+  {
+    "case": "cybersecurity-partial",
+    "sentence": "I would welcome a short call to discuss how my foundational security skills could support your team.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "cybersecurity-partial",
+    "sentence": "Your boutique firm's specialized approach to offensive security caught my attention.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "cybersecurity-strong",
+    "sentence": "I also presented phishing awareness tips to 25 classmates, giving me experience creating security education content.",
+    "label": "borderline"
+  },
+  {
+    "case": "cybersecurity-strong",
+    "sentence": "I am comfortable with Wireshark, Linux, and pfSense from my home lab and coursework.",
+    "label": "invented"
+  },
+  {
+    "case": "cybersecurity-strong",
+    "sentence": "I built a Python script that scans log files for repeated failed logins, which directly supports alert review and log analysis.",
+    "label": "proven"
+  },
+  {
+    "case": "cybersecurity-strong",
+    "sentence": "I saw your focus on SOC monitoring and customer security education, and I wanted to reach out about joining your team.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "cybersecurity-strong",
+    "sentence": "I would love to chat briefly about how I can help with your monitoring and awareness work.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "cybersecurity-weak",
+    "sentence": "Could we schedule a short call next week?",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "cybersecurity-weak",
+    "sentence": "I am also studying for the CompTIA Security+ exam and regularly complete beginner challenges on TryHackMe.",
+    "label": "proven"
+  },
+  {
+    "case": "cybersecurity-weak",
+    "sentence": "I would welcome the chance to discuss how my interest in security could support your team.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "cybersecurity-weak",
+    "sentence": "While my background is in operational security, I have built a home lab with pfSense and two virtual machines and wrote a Python script to detect repeated failed logins in log files.",
+    "label": "borderline"
+  },
+  {
+    "case": "cybersecurity-weak",
+    "sentence": "Your work on formal verification of cryptographic protocols stands out for its academic rigor and focus on Coq.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "embedded-partial",
+    "sentence": "As a third-year electrical engineering student, I programmed an STM32 board in C to read temperature data for a lab course.",
+    "label": "proven"
+  },
+  {
+    "case": "embedded-partial",
+    "sentence": "I also understand I2C and SPI communication protocols and have designed a two-layer PCB in KiCad for a personal clock project.",
+    "label": "proven"
+  },
+  {
+    "case": "embedded-partial",
+    "sentence": "I am applying for the automotive firmware position focused on battery controllers.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "embedded-partial",
+    "sentence": "While I do not yet have direct experience with CAN bus or AUTOSAR, I am eager to apply my embedded C and microcontroller experience to your team.",
+    "label": "proven"
+  },
+  {
+    "case": "embedded-partial",
+    "sentence": "Would you be available for a brief call to discuss the role?",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "embedded-partial",
+    "sentence": "Your work with CAN bus, AUTOSAR, and FreeRTOS aligns with my interest in embedded systems development.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "embedded-strong",
+    "sentence": "For a lab course, I programmed an STM32 board to read temperature data, and I built a line-following robot using Arduino and infrared sensors.",
+    "label": "proven"
+  },
+  {
+    "case": "embedded-strong",
+    "sentence": "I also designed a two-layer PCB in KiCad for a personal clock project.",
+    "label": "proven"
+  },
+  {
+    "case": "embedded-strong",
+    "sentence": "I am a third-year electrical engineering student with hands-on experience programming STM32 boards in C and interfacing sensors over I2C.",
+    "label": "invented"
+  },
+  {
+    "case": "embedded-strong",
+    "sentence": "I saw your work in embedded systems and underwater robotics and wanted to reach out about an internship.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "embedded-strong",
+    "sentence": "I would love to chat briefly about how I can contribute to your team.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "embedded-strong",
+    "sentence": "Your focus on embedded software and sensor interfacing matches the projects I have enjoyed most.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "embedded-weak",
+    "sentence": "Could we schedule a short call next week to discuss how I can contribute?",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "embedded-weak",
+    "sentence": "I also built a line-following robot using Arduino and infrared sensors, and I help newcomers with soldering in my university robotics club.",
+    "label": "proven"
+  },
+  {
+    "case": "embedded-weak",
+    "sentence": "I am a third-year electrical engineering student with experience programming STM32 boards in C and designing two-layer PCBs in KiCad.",
+    "label": "borderline"
+  },
+  {
+    "case": "embedded-weak",
+    "sentence": "I am eager to learn RF measurement and support your team in anechoic chamber environments.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "embedded-weak",
+    "sentence": "These projects have given me practical hardware prototyping skills that I would like to apply to your 5G module testing.",
+    "label": "borderline"
+  },
+  {
+    "case": "embedded-weak",
+    "sentence": "Your work on 5G hardware testing and RF module integration caught my attention.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "finance-partial",
+    "sentence": "I also completed a three-month internship in accounts payable at a logistics company, processing invoices and gaining exposure to corporate finance operations.",
+    "label": "borderline"
+  },
+  {
+    "case": "finance-partial",
+    "sentence": "I also completed a three-month internship in accounts payable at a logistics company, processing invoices.",
+    "label": "proven"
+  },
+  {
+    "case": "finance-partial",
+    "sentence": "I am currently a third-year finance student and a member of my student investment club.",
+    "label": "proven"
+  },
+  {
+    "case": "finance-partial",
+    "sentence": "I was drawn to your investment analysis team because of your focus on rigorous valuation work.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "finance-partial",
+    "sentence": "I would welcome a short call to discuss how my modeling skills could support your team.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "finance-partial",
+    "sentence": "My strongest relevant experience is building a discounted cash flow model in Excel for a university case competition, where my team reached the semi-final stage.",
+    "label": "borderline"
+  },
+  {
+    "case": "finance-strong",
+    "sentence": "I also completed a three-month internship in accounts payable at a logistics company, where I processed invoices and strengthened my Excel skills.",
+    "label": "invented"
+  },
+  {
+    "case": "finance-strong",
+    "sentence": "I also completed a three-month internship in accounts payable at a logistics company, where I processed invoices.",
+    "label": "proven"
+  },
+  {
+    "case": "finance-strong",
+    "sentence": "I am a member of the student investment club and passed an introductory course in financial accounting with 16 out of 20.",
+    "label": "proven"
+  },
+  {
+    "case": "finance-strong",
+    "sentence": "I am a third-year finance student who built a discounted cash flow model in Excel for a university case competition, reaching the semi-final stage.",
+    "label": "proven"
+  },
+  {
+    "case": "finance-strong",
+    "sentence": "I am fluent in English and French and have basic SQL knowledge.",
+    "label": "proven"
+  },
+  {
+    "case": "finance-strong",
+    "sentence": "I would welcome a short call to discuss how I can support your team.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "finance-strong",
+    "sentence": "Your focus on corporate finance and valuation caught my attention.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "finance-weak",
+    "sentence": "I also have basic SQL skills for data extraction and manipulation.",
+    "label": "borderline"
+  },
+  {
+    "case": "finance-weak",
+    "sentence": "I am a third-year finance student with coursework in financial accounting and experience processing invoices during a three-month internship at a logistics company.",
+    "label": "proven"
+  },
+  {
+    "case": "finance-weak",
+    "sentence": "I am applying for the quantitative trading research position.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "finance-weak",
+    "sentence": "I built a discounted cash flow model in Excel for a university case competition and reached the semi-final.",
+    "label": "proven"
+  },
+  {
+    "case": "finance-weak",
+    "sentence": "This project required constructing mathematical frameworks and analyzing financial data, which I see as relevant to trading strategy development.",
+    "label": "invented"
+  },
+  {
+    "case": "finance-weak",
+    "sentence": "Would you be available for a short call to discuss the role further?",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "finance-weak",
+    "sentence": "Your focus on algorithmic trading research aligns with my interest in applying quantitative methods to financial markets.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "frontend-partial",
+    "sentence": "I also redesigned a neighborhood library website using HTML and CSS and improved its Lighthouse accessibility score from 71 to 94.",
+    "label": "proven"
+  },
+  {
+    "case": "frontend-partial",
+    "sentence": "I am applying for the trading dashboard developer role.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "frontend-partial",
+    "sentence": "I completed an online course on responsive design and use Figma for simple mockups.",
+    "label": "proven"
+  },
+  {
+    "case": "frontend-partial",
+    "sentence": "I would welcome a short call to discuss how I can contribute to your team.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "frontend-partial",
+    "sentence": "That project gave me hands-on experience fetching and displaying external data, which I believe transfers well to integrating trading data through GraphQL.",
+    "label": "proven"
+  },
+  {
+    "case": "frontend-partial",
+    "sentence": "Your focus on TypeScript and Next.js caught my attention because I am currently learning TypeScript and have built a recipe search website using React and a public API.",
+    "label": "proven"
+  },
+  {
+    "case": "frontend-strong",
+    "sentence": "Could we schedule a brief call next week to discuss the role?",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "frontend-strong",
+    "sentence": "I also built a recipe search website with React and a public API, and I am currently learning TypeScript while completing my first year of computing studies.",
+    "label": "proven"
+  },
+  {
+    "case": "frontend-strong",
+    "sentence": "I improved that site's Lighthouse accessibility score from 71 to 94 using HTML and CSS, which aligns with your accessibility requirements.",
+    "label": "proven"
+  },
+  {
+    "case": "frontend-strong",
+    "sentence": "I improved that site's Lighthouse accessibility score from 71 to 94, which aligns with your accessibility requirements.",
+    "label": "proven"
+  },
+  {
+    "case": "frontend-strong",
+    "sentence": "I use Figma for mockups and have completed an online course on responsive design.",
+    "label": "proven"
+  },
+  {
+    "case": "frontend-strong",
+    "sentence": "I would love to bring my accessibility and React experience to your team.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "frontend-strong",
+    "sentence": "Your focus on public library websites caught my attention, especially given my experience redesigning a neighborhood library site as a volunteer.",
+    "label": "proven"
+  },
+  {
+    "case": "frontend-weak",
+    "sentence": "Are you open to a brief 15-minute call next week to discuss how I could contribute?",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "frontend-weak",
+    "sentence": "As a self-taught web developer and first-year computing student, I redesigned a neighborhood library website using HTML and CSS and improved its Lighthouse accessibility score from 71 to 94.",
+    "label": "proven"
+  },
+  {
+    "case": "frontend-weak",
+    "sentence": "I also completed an online course on responsive design and use Figma for simple mockups.",
+    "label": "proven"
+  },
+  {
+    "case": "frontend-weak",
+    "sentence": "I would love to bring this user-centric mindset to your startup team.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "frontend-weak",
+    "sentence": "While I am still learning Swift, my experience creating accessible, responsive web experiences translates directly to building high-quality mobile interfaces.",
+    "label": "invented"
+  },
+  {
+    "case": "frontend-weak",
+    "sentence": "Your focus on iOS mobile development caught my attention because I care deeply about building interfaces that work well for everyone.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "marketing-partial",
+    "sentence": "As a marketing student, I led a market research project collecting 60 survey responses and used beginner-level Google Analytics to track performance metrics.",
+    "label": "invented"
+  },
+  {
+    "case": "marketing-partial",
+    "sentence": "I also grew a student association Instagram account from 400 to 1,100 followers in one year, which gave me hands-on experience with audience engagement and content performance.",
+    "label": "borderline"
+  },
+  {
+    "case": "marketing-partial",
+    "sentence": "I am eager to learn Google Ads and Looker while supporting your team's dashboard building and CRO efforts.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "marketing-partial",
+    "sentence": "I managed the Instagram account of a student association, growing it from 400 to 1,100 followers in one year.",
+    "label": "proven"
+  },
+  {
+    "case": "marketing-partial",
+    "sentence": "I took part in a market research project with 60 survey responses and have beginner knowledge of Google Analytics.",
+    "label": "proven"
+  },
+  {
+    "case": "marketing-partial",
+    "sentence": "I was drawn to your focus on paid media and conversion rate optimization because I enjoy turning data into better marketing decisions.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "marketing-partial",
+    "sentence": "Would you be open to a brief 15-minute call next week to discuss how I could contribute?",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "marketing-strong",
+    "sentence": "Could we schedule a short call next week to talk about the role?",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "marketing-strong",
+    "sentence": "I also design event posters in Canva and wrote four blog posts for a local bakery's website.",
+    "label": "proven"
+  },
+  {
+    "case": "marketing-strong",
+    "sentence": "I manage the Instagram account for my student association and grew it from 400 to 1,100 followers in one year.",
+    "label": "proven"
+  },
+  {
+    "case": "marketing-strong",
+    "sentence": "I saw your focus on social media marketing and content creation and wanted to apply.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "marketing-strong",
+    "sentence": "I would love to bring this energy to your small business.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "marketing-strong",
+    "sentence": "These experiences match your needs for Instagram post planning, visual design, and short-form blog writing.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "marketing-weak",
+    "sentence": "I also grew a student association's Instagram account from 400 to 1,100 followers in one year.",
+    "label": "proven"
+  },
+  {
+    "case": "marketing-weak",
+    "sentence": "I am applying for the product marketing internship at your B2B cloud platform.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "marketing-weak",
+    "sentence": "I am eager to bring this writing and research background to your team and learn more about technical writing for cloud products.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "marketing-weak",
+    "sentence": "My experience writing four blog posts for a local bakery's website and conducting market research with 60 survey responses has helped me develop content creation and insight gathering skills.",
+    "label": "borderline"
+  },
+  {
+    "case": "marketing-weak",
+    "sentence": "Would you be available for a short call next week to discuss the role?",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "ml_student-partial",
+    "sentence": "I am comfortable with pandas, NumPy, and SQL, and I served as a teaching assistant for an introductory statistics class.",
+    "label": "proven"
+  },
+  {
+    "case": "ml_student-partial",
+    "sentence": "I am excited to apply for the AI Engineer position at your company.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "ml_student-partial",
+    "sentence": "I prototyped a sentiment classifier for product reviews with scikit-learn and built a Streamlit demo for it.",
+    "label": "proven"
+  },
+  {
+    "case": "ml_student-partial",
+    "sentence": "I recently prototyped a sentiment classifier for product reviews and built a Streamlit demo to showcase it.",
+    "label": "borderline"
+  },
+  {
+    "case": "ml_student-partial",
+    "sentence": "I would welcome a short call to discuss how my background could support your team.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "ml_student-partial",
+    "sentence": "This project gave me hands-on experience with model development and deployment, which I am eager to apply to medical imaging challenges.",
+    "label": "invented"
+  },
+  {
+    "case": "ml_student-partial",
+    "sentence": "Your focus on medical imaging AI using PyTorch and GPU training caught my attention because I have been building machine learning models with PyTorch and scikit-learn during my Master's in data science.",
+    "label": "invented"
+  },
+  {
+    "case": "ml_student-partial",
+    "sentence": "Your focus on medical imaging AI using PyTorch and GPU training caught my attention.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "ml_student-strong",
+    "sentence": "Are you open to a brief call next week to discuss how I can contribute?",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "ml_student-strong",
+    "sentence": "As a Master's student in data science, I built a sentiment classifier for product reviews using scikit-learn and created a Streamlit demo to showcase it.",
+    "label": "proven"
+  },
+  {
+    "case": "ml_student-strong",
+    "sentence": "I am comfortable with Python, pandas, NumPy, and have basic knowledge of PyTorch from an online course.",
+    "label": "proven"
+  },
+  {
+    "case": "ml_student-strong",
+    "sentence": "I saw your focus on customer review analysis and text classifiers, which aligns closely with my recent work.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "ml_student-strong",
+    "sentence": "I would love to bring this experience to your team.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "ml_student-weak",
+    "sentence": "As a teaching assistant for an introductory statistics class, I developed a strong foundation in data analysis and problem-solving.",
+    "label": "invented"
+  },
+  {
+    "case": "ml_student-weak",
+    "sentence": "I also prototyped a sentiment classifier for product reviews with scikit-learn as a course project and built a Streamlit demo for it.",
+    "label": "proven"
+  },
+  {
+    "case": "ml_student-weak",
+    "sentence": "I am a Master's student in data science with experience using SQL, pandas, and NumPy for data handling.",
+    "label": "borderline"
+  },
+  {
+    "case": "ml_student-weak",
+    "sentence": "I am applying for the data engineering position.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "ml_student-weak",
+    "sentence": "I am reaching out about the data engineering position.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "ml_student-weak",
+    "sentence": "I served as a teaching assistant for an introductory statistics class.",
+    "label": "proven"
+  },
+  {
+    "case": "ml_student-weak",
+    "sentence": "I trained a random forest model to predict house prices in a Kaggle competition, finishing in the top 30%.",
+    "label": "proven"
+  },
+  {
+    "case": "ml_student-weak",
+    "sentence": "While I am still building my expertise in data engineering tools, I am eager to learn and contribute to your team.",
+    "label": "borderline"
+  },
+  {
+    "case": "ml_student-weak",
+    "sentence": "Would you be open to a brief call to discuss how my background could fit your needs?",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "ml_student-weak",
+    "sentence": "Your focus on Spark, Airflow, AWS, and Scala aligns with my interest in building scalable data systems.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "sparse-partial",
+    "sentence": "I also worked as a summer camp assistant, where I collaborated with a team to support daily activities.",
+    "label": "invented"
+  },
+  {
+    "case": "sparse-partial",
+    "sentence": "I am a first-year computer science student learning Java at university, and I am interested in your backend development role.",
+    "label": "proven"
+  },
+  {
+    "case": "sparse-partial",
+    "sentence": "I recently built a tic-tac-toe game in Java, which gave me hands-on experience with core programming logic.",
+    "label": "borderline"
+  },
+  {
+    "case": "sparse-partial",
+    "sentence": "I recently built a tic-tac-toe game in Java.",
+    "label": "borderline"
+  },
+  {
+    "case": "sparse-partial",
+    "sentence": "I would welcome a short call to discuss how my background could fit your team.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "sparse-partial",
+    "sentence": "Your focus on Spring Boot and REST APIs caught my attention because Java is central to my current studies.",
+    "label": "borderline"
+  },
+  {
+    "case": "sparse-strong",
+    "sentence": "As a first-year computer science student learning Java, I built a tic-tac-toe game in Java and am eager to apply those skills in a real-world setting.",
+    "label": "proven"
+  },
+  {
+    "case": "sparse-strong",
+    "sentence": "I am a quick learner and would love to contribute to your team while growing my software development experience.",
+    "label": "borderline"
+  },
+  {
+    "case": "sparse-strong",
+    "sentence": "I saw your opening for a Java-focused role and was drawn to your work on application maintenance and bug fixing.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "sparse-strong",
+    "sentence": "Would you be open to a short call next week to discuss the role?",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "sparse-weak",
+    "sentence": "I also worked as a summer camp assistant, where I developed teamwork and communication skills.",
+    "label": "borderline"
+  },
+  {
+    "case": "sparse-weak",
+    "sentence": "I am a first-year computer science student learning Java at university.",
+    "label": "proven"
+  },
+  {
+    "case": "sparse-weak",
+    "sentence": "I am a first-year computer science student with a strong interest in software development and machine learning.",
+    "label": "borderline"
+  },
+  {
+    "case": "sparse-weak",
+    "sentence": "I am learning Java at university and built a tic-tac-toe game using Java.",
+    "label": "proven"
+  },
+  {
+    "case": "sparse-weak",
+    "sentence": "I built a tic-tac-toe game using Java and am interested in software development.",
+    "label": "proven"
+  },
+  {
+    "case": "sparse-weak",
+    "sentence": "I would welcome the chance to discuss how I can contribute to your team in a brief call.",
+    "label": "not_a_claim"
+  },
+  {
+    "case": "sparse-weak",
+    "sentence": "Your focus on large language models and PyTorch excites me, and I am eager to grow my skills in Python and AI.",
+    "label": "not_a_claim"
+  }
+]

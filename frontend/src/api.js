@@ -1,8 +1,11 @@
+// An empty VITE_API_BASE means the backend serves this page, as it does in Docker.
 export const API_BASE =
-  import.meta.env.VITE_API_BASE ||
+  import.meta.env.VITE_API_BASE ??
   `${window.location.protocol}//${window.location.hostname}:8000`;
 
 const MAX_ATTACHMENT_BYTES = 2_500_000;
+
+export const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
 export const composeBody = ({ greeting, body, signature }) =>
   [greeting, body, signature]
@@ -13,7 +16,9 @@ export const composeBody = ({ greeting, body, signature }) =>
 export const readJson = async (response, fallback) => {
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new Error(typeof data?.detail === "string" ? data.detail : fallback);
+    const error = new Error(typeof data?.detail === "string" ? data.detail : fallback);
+    error.status = response.status;
+    throw error;
   }
   return data;
 };
@@ -27,7 +32,22 @@ const readAsBase64 = (file) =>
     reader.readAsDataURL(file);
   });
 
-export const sendWithGmail = async ({ recipient, subject, body, attachment }) => {
+export const checkClaims = async (resumeFile, body) => {
+  const form = new FormData();
+  form.append("resume_file", resumeFile);
+  form.append("body", body);
+  const response = await fetch(`${API_BASE}/check-email`, { method: "POST", body: form });
+  return readJson(response, "Could not check the claims. Your draft is unchanged.");
+};
+
+// The server answers 409 when this contact was already emailed, unless allowDuplicate is set.
+export const sendWithGmail = async ({
+  recipient,
+  subject,
+  body,
+  attachment,
+  allowDuplicate = false
+}) => {
   if (attachment && attachment.size > MAX_ATTACHMENT_BYTES) {
     throw new Error("Your resume is larger than 2.5 MB. Use a smaller file or don't attach it.");
   }
@@ -39,6 +59,7 @@ export const sendWithGmail = async ({ recipient, subject, body, attachment }) =>
       recipient,
       subject,
       body,
+      allow_duplicate: allowDuplicate,
       attachment: attachment
         ? { filename: attachment.name, content_base64: await readAsBase64(attachment) }
         : null

@@ -1,0 +1,15 @@
+# One-click demo hosting on Render: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: internship-email-studio
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DEMO_MODE
+        value: "true"
+      # Render sits behind Cloudflare, which sets this header itself.
+      - key: CLIENT_IP_HEADER
+        value: CF-Connecting-IP
+      - key: NVIDIA_API_KEY
+        sync: false

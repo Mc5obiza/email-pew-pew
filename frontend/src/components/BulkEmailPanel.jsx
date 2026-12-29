@@ -1,7 +1,31 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { API_BASE, composeBody, readJson, sendWithGmail } from "../api";
+import { API_BASE, composeBody, plural, readJson, sendWithGmail } from "../api";
+import { loadExampleWorkbook } from "../example";
 import AttachResumeToggle from "./AttachResumeToggle";
+import ClaimList, { countClaims } from "./ClaimList";
+
+const SEND_LABELS = {
+  waiting: "Waiting to send",
+  sending: "Sending...",
+  sent: "Sent",
+  duplicate: "Already emailed",
+  error: "Not sent"
+};
+
+const isLocked = (row) => ["waiting", "sending", "sent"].includes(row.sendStatus);
+const isSendable = (row) => row.status === "done" && !isLocked(row);
+const isEdited = (row) => row.editedBody !== undefined;
+
+const describe = (row) => {
+  if (row.sendStatus !== "pending") return [SEND_LABELS[row.sendStatus], row.sendStatus];
+  if (row.status === "queued") return ["Queued", ""];
+  if (row.status === "running") return ["Writing...", "running"];
+  if (row.status === "failed") return ["Failed", "error"];
+  if (isEdited(row)) return ["Edited", ""];
+  const { toReview } = countClaims(row.email.claims);
+  return toReview ? [`${toReview} to review`, "warning"] : ["Claims proven", "sent"];
+};
 
 export default function BulkEmailPanel({
   resumeFile,
@@ -13,72 +37,78 @@ export default function BulkEmailPanel({
 }) {
   const [spreadsheet, setSpreadsheet] = useState(null);
   const [filterText, setFilterText] = useState("");
-  const [mode, setMode] = useState("review");
-  const [drafts, setDrafts] = useState([]);
+  const [jobId, setJobId] = useState(null);
+  const [rows, setRows] = useState([]);
   const [skipped, setSkipped] = useState([]);
-  const [failed, setFailed] = useState([]);
-  const [status, setStatus] = useState("idle");
-  const [message, setMessage] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [message, setMessage] = useState({ text: "", type: "" });
+  const streamRef = useRef(null);
+  const isDemo = gmailStatus === "demo";
 
-  const setDraftStatus = (index, nextStatus, error = "") => {
-    setDrafts((current) =>
-      current.map((draft, draftIndex) =>
-        draftIndex === index ? { ...draft, sendStatus: nextStatus, sendError: error } : draft
-      )
+  useEffect(() => () => streamRef.current?.close(), []);
+
+  const say = (text, type = "") => setMessage({ text, type });
+
+  const updateRow = (index, values) =>
+    setRows((current) =>
+      current.map((row) => (row.index === index ? { ...row, ...values } : row))
     );
+
+  const followJob = (id) => {
+    streamRef.current?.close();
+    const stream = new EventSource(`${API_BASE}/bulk-jobs/${id}/events`);
+    streamRef.current = stream;
+    setIsGenerating(true);
+
+    stream.onmessage = (event) => {
+      const changed = new Map(JSON.parse(event.data).rows.map((row) => [row.index, row]));
+      setRows((current) => {
+        const known = new Set(current.map((row) => row.index));
+        const added = [...changed.values()]
+          .filter((row) => !known.has(row.index))
+          .map((row) => ({ ...row, sendStatus: "pending", selected: false }));
+        // Server values are merged in, so edits and send results made here are kept.
+        return [...current.map((row) => ({ ...row, ...changed.get(row.index) })), ...added];
+      });
+    };
+    stream.addEventListener("finished", () => {
+      stream.close();
+      setIsGenerating(false);
+    });
+    stream.onerror = () => {
+      // The browser reconnects by itself unless the server refused the request.
+      if (stream.readyState === EventSource.CLOSED) {
+        setIsGenerating(false);
+        say("The connection to this batch was lost. Drafts that already arrived are kept.", "error");
+      }
+    };
   };
 
-  const sendDraft = async (draft, index) => {
-    setDraftStatus(index, "sending");
+  const handleUseExample = async () => {
     try {
-      await sendWithGmail({
-        recipient: draft.recipient,
-        subject: draft.editedSubject ?? draft.subject,
-        body: draft.editedBody ?? composeBody(draft),
-        attachment: attachResume ? resumeFile : null
-      });
-      setDraftStatus(index, "sent");
-      return true;
+      setSpreadsheet(await loadExampleWorkbook());
+      say("");
     } catch (error) {
-      const explanation =
-        error instanceof TypeError
-          ? "Could not confirm Gmail's response. Check Sent mail before retrying to avoid duplicates."
-          : error.message || "Gmail could not send this email.";
-      setDraftStatus(index, "error", explanation);
-      return false;
+      say(error instanceof TypeError ? "Could not reach the server." : error.message, "error");
     }
   };
 
   const handleGenerate = async () => {
-    setMessage("");
     if (!resumeFile) {
-      setStatus("error");
-      setMessage("Upload your resume in Step 1 before generating a batch.");
+      say("Upload your resume in Step 1 before generating a batch.", "error");
       return;
     }
     if (!spreadsheet) {
-      setStatus("error");
-      setMessage("Choose the Excel workbook containing the internship rows.");
-      return;
-    }
-    if (mode === "auto" && gmailStatus !== "connected") {
-      setStatus("error");
-      setMessage("Connect Gmail before choosing automatic sending.");
-      return;
-    }
-    if (
-      mode === "auto" &&
-      !window.confirm(
-        "Automatic mode will send each generated email to the matching spreadsheet contact without individual review. Continue?"
-      )
-    ) {
+      say("Choose the Excel workbook containing the internship rows.", "error");
       return;
     }
 
-    setStatus("loading");
-    setDrafts([]);
+    say("");
+    setRows([]);
     setSkipped([]);
-    setFailed([]);
+    setJobId(null);
+    setIsGenerating(true);
     try {
       const form = new FormData();
       form.append("resume_file", resumeFile);
@@ -87,58 +117,133 @@ export default function BulkEmailPanel({
       if (senderName.trim()) form.append("sender_name", senderName.trim());
       if (senderEmail.trim()) form.append("sender_email", senderEmail.trim());
 
-      const response = await fetch(`${API_BASE}/generate-bulk-emails/from-files`, {
-        method: "POST",
-        body: form
-      });
-      const data = await readJson(response, "Could not generate the email batch.");
-      setDrafts(data.drafts.map((draft) => ({ ...draft, sendStatus: "pending" })));
+      const response = await fetch(`${API_BASE}/bulk-jobs`, { method: "POST", body: form });
+      const data = await readJson(response, "Could not start the email batch.");
       setSkipped(data.skipped);
-      setFailed(data.failed);
-      const failedNote = data.failed.length
-        ? ` ${data.failed.length} row(s) could not be generated.`
-        : "";
-      setStatus("success");
-
-      if (mode === "auto") {
-        let sent = 0;
-        for (let index = 0; index < data.drafts.length; index += 1) {
-          const delivered = await sendDraft(data.drafts[index], index);
-          if (!delivered) {
-            setMessage(
-              `Stopped after ${sent} email(s) were sent. Review the failed item and check Gmail Sent mail before retrying.`
-            );
-            setStatus("error");
-            return;
-          }
-          sent += 1;
-        }
-        setMessage(`Automatically sent ${sent} email(s).${failedNote}`);
-      } else {
-        setMessage(
-          `Generated ${data.drafts.length} draft(s) for review.${data.skipped.length ? ` Skipped ${data.skipped.length} incomplete row(s).` : ""}${failedNote}`
-        );
+      if (!data.job_id) {
+        setIsGenerating(false);
+        say("Every matching row is incomplete. See the skipped rows below.", "error");
+        return;
       }
+      setJobId(data.job_id);
+      followJob(data.job_id);
     } catch (error) {
-      setStatus("error");
-      setMessage(error.message || "Could not generate the email batch.");
+      setIsGenerating(false);
+      say(
+        error instanceof TypeError ? "Could not reach the server." : error.message,
+        "error"
+      );
     }
   };
 
-  const handleApprove = async (draft, index) => {
-    if (gmailStatus !== "connected") {
-      setMessage("Connect Gmail before approving and sending drafts.");
-      setStatus("error");
+  const callJob = async (path) => {
+    say("");
+    try {
+      const response = await fetch(`${API_BASE}/bulk-jobs/${jobId}/${path}`, { method: "POST" });
+      await readJson(response, "Could not update this batch.");
+      return true;
+    } catch (error) {
+      say(
+        error instanceof TypeError ? "Could not reach the server." : error.message,
+        "error"
+      );
+      return false;
+    }
+  };
+
+  const handleRetry = async (index) => {
+    if (await callJob(index === undefined ? "retry" : `retry?index=${index}`)) {
+      followJob(jobId);
+    }
+  };
+
+  // Returns "sent", "duplicate", or "error".
+  const sendRow = async (row, allowDuplicate = false) => {
+    updateRow(row.index, { sendStatus: "sending", sendError: "" });
+    try {
+      await sendWithGmail({
+        recipient: row.recipient,
+        subject: row.editedSubject ?? row.email.subject,
+        body: row.editedBody ?? composeBody(row.email),
+        attachment: attachResume ? resumeFile : null,
+        allowDuplicate
+      });
+      updateRow(row.index, { sendStatus: "sent", selected: false });
+      return "sent";
+    } catch (error) {
+      const result = error.status === 409 ? "duplicate" : "error";
+      updateRow(row.index, {
+        sendStatus: result,
+        selected: false,
+        sendError:
+          error instanceof TypeError
+            ? "Could not confirm Gmail's response. Check Sent mail before retrying to avoid duplicates."
+            : error.message
+      });
+      return result;
+    }
+  };
+
+  const handleSendOne = async (row) => {
+    setIsSending(true);
+    say("");
+    const result = await sendRow(row, row.sendStatus === "duplicate");
+    if (result === "sent") say(`Sent the email to ${row.recipient}.`, "success");
+    setIsSending(false);
+  };
+
+  const selected = rows.filter((row) => row.selected && isSendable(row));
+
+  const handleSendSelected = async () => {
+    const toReview = selected.filter(
+      (row) => !isEdited(row) && countClaims(row.email.claims).toReview
+    ).length;
+    const warning = toReview ? ` This includes ${plural(toReview, "draft")} with statements to review.` : "";
+    if (!window.confirm(`Send ${plural(selected.length, "email")} from your Gmail account?${warning}`)) {
       return;
     }
-    const delivered = await sendDraft(draft, index);
-    setMessage(
-      delivered
-        ? `Sent the email to ${draft.recipient}.`
-        : `Could not confirm delivery to ${draft.recipient}. Check Gmail Sent mail before retrying.`
-    );
-    setStatus(delivered ? "success" : "error");
+
+    setIsSending(true);
+    say("");
+    const queue = selected;
+    queue.forEach((row) => updateRow(row.index, { sendStatus: "waiting" }));
+    const counts = { sent: 0, duplicate: 0 };
+    for (const [position, row] of queue.entries()) {
+      const result = await sendRow(row);
+      if (result === "error") {
+        queue
+          .slice(position + 1)
+          .forEach((next) => updateRow(next.index, { sendStatus: "pending" }));
+        say(
+          `Stopped after ${plural(counts.sent, "email")}: the message to ${row.recipient} was not confirmed. The rest are still selected.`,
+          "error"
+        );
+        setIsSending(false);
+        return;
+      }
+      counts[result] += 1;
+    }
+    const duplicates = counts.duplicate
+      ? ` ${counts.duplicate} skipped because you already emailed that contact.`
+      : "";
+    say(`Sent ${plural(counts.sent, "email")}.${duplicates}`, "success");
+    setIsSending(false);
   };
+
+  const selectProven = () =>
+    setRows((current) =>
+      current.map((row) => ({
+        ...row,
+        selected:
+          isSendable(row) &&
+          row.sendStatus === "pending" &&
+          !isEdited(row) &&
+          countClaims(row.email.claims).toReview === 0
+      }))
+    );
+
+  const done = rows.filter((row) => row.status === "done").length;
+  const failed = rows.filter((row) => row.status === "failed").length;
 
   return (
     <section className="panel bulk-panel">
@@ -148,8 +253,8 @@ export default function BulkEmailPanel({
       </div>
       <p className="hint">
         Upload the internship workbook. The app scans every sheet for internship subject,
-        company, and contact-email columns, then creates one personalized email per matching
-        row. The same resume from Step 1 is used for every email.
+        company, and contact-email columns, then writes one personalized email per matching
+        row with the resume from Step 1. Nothing is sent until you select and confirm it.
       </p>
 
       <div className="field">
@@ -160,6 +265,21 @@ export default function BulkEmailPanel({
           accept=".xlsx"
           onChange={(event) => setSpreadsheet(event.target.files?.[0] || null)}
         />
+        <div className="example">
+          <p className="hint">
+            {spreadsheet
+              ? `Selected: ${spreadsheet.name}`
+              : "Or try ten made-up internships."}
+          </p>
+          <button
+            className="ghost"
+            type="button"
+            onClick={handleUseExample}
+            disabled={isGenerating || isSending}
+          >
+            Use the example workbook
+          </button>
+        </div>
       </div>
 
       <div className="field">
@@ -176,49 +296,46 @@ export default function BulkEmailPanel({
         </span>
       </div>
 
-      <fieldset className="bulk-modes">
-        <legend>Sending mode</legend>
-        <label>
-          <input
-            type="radio"
-            name="bulk-mode"
-            value="review"
-            checked={mode === "review"}
-            onChange={() => setMode("review")}
-          />
-          Generate drafts; I review and approve each email
-        </label>
-        <label>
-          <input
-            type="radio"
-            name="bulk-mode"
-            value="auto"
-            checked={mode === "auto"}
-            onChange={() => setMode("auto")}
-          />
-          Automatically send all generated emails
-        </label>
-      </fieldset>
+      {isDemo ? null : (
+        <AttachResumeToggle
+          resumeFile={resumeFile}
+          checked={attachResume}
+          onChange={onAttachResumeChange}
+        />
+      )}
 
-      <AttachResumeToggle
-        resumeFile={resumeFile}
-        checked={attachResume}
-        onChange={onAttachResumeChange}
-      />
-
-      <button className="primary" type="button" onClick={handleGenerate} disabled={status === "loading"}>
-        {status === "loading"
-          ? "Reading workbook and generating..."
-          : mode === "auto"
-            ? "Generate and auto-send"
-            : "Generate drafts for review"}
+      <button
+        className="primary"
+        type="button"
+        onClick={handleGenerate}
+        disabled={isGenerating || isSending}
+      >
+        {isGenerating ? "Generating..." : "Generate drafts"}
       </button>
-      {status === "loading" ? (
-        <p className="hint" aria-live="polite">
-          Each matching row is analyzed separately. A large workbook may take several minutes.
+
+      {rows.length ? (
+        <div className="bulk-progress">
+          <progress value={done + failed} max={rows.length} aria-label="Generated emails" />
+          <span aria-live="polite">
+            {done} of {rows.length} ready{failed ? `, ${failed} failed` : ""}
+          </span>
+          {isGenerating ? (
+            <button className="ghost" type="button" onClick={() => callJob("stop")}>
+              Stop
+            </button>
+          ) : failed ? (
+            <button className="ghost" type="button" onClick={() => handleRetry()}>
+              Retry failed ({failed})
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {message.text ? (
+        <p className={`message ${message.type}`} role="status">
+          {message.text}
         </p>
       ) : null}
-      {message ? <p className={`message ${status}`} aria-live="polite">{message}</p> : null}
 
       {skipped.length ? (
         <details className="skipped-rows">
@@ -233,84 +350,120 @@ export default function BulkEmailPanel({
         </details>
       ) : null}
 
-      {failed.length ? (
-        <details className="skipped-rows" open>
-          <summary>Failed rows ({failed.length})</summary>
-          <ul>
-            {failed.map((row) => (
-              <li key={`${row.worksheet}-${row.row_number}`}>
-                {row.worksheet}, row {row.row_number} ({row.company}): {row.reason}
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
-
-      {drafts.length ? (
+      {rows.length ? (
         <div className="bulk-drafts">
-          <h3>Email drafts ({drafts.length})</h3>
-          {drafts.map((draft, index) => (
-            <details className="bulk-draft" key={`${draft.worksheet}-${draft.row_number}`}>
-              <summary>
-                <span>{draft.company} — {draft.internship_subject}</span>
-                <span className={`draft-status ${draft.sendStatus}`}>
-                  {draft.sendStatus === "sent" ? "Sent" : draft.sendStatus}
-                </span>
-              </summary>
-              <div className="bulk-draft-content">
-                <p><strong>To:</strong> {draft.recipient}</p>
-                <p><strong>Source:</strong> {draft.worksheet}, row {draft.row_number}</p>
-                <div className="field">
-                  <label htmlFor={`bulk-subject-${index}`}>Subject</label>
+          {isDemo ? (
+            <p className="hint">Open a draft to read it. Sending is switched off in this demo.</p>
+          ) : (
+            <div className="bulk-send-bar">
+              <button
+                className="ghost"
+                type="button"
+                onClick={selectProven}
+                disabled={isSending || !done}
+              >
+                Select drafts with proven claims
+              </button>
+              <button
+                className="primary"
+                type="button"
+                onClick={handleSendSelected}
+                disabled={isSending || !selected.length || gmailStatus !== "connected"}
+              >
+                {isSending ? "Sending..." : `Send selected (${selected.length})`}
+              </button>
+            </div>
+          )}
+          {!isDemo && gmailStatus !== "connected" ? (
+            <p className="hint">Connect Gmail in Step 2 to send drafts.</p>
+          ) : null}
+
+          {rows.map((row) => {
+            const [label, tone] = describe(row);
+            return (
+              <div className="bulk-row" key={row.index}>
+                {isDemo ? null : (
                   <input
-                    id={`bulk-subject-${index}`}
-                    value={draft.editedSubject ?? draft.subject}
-                    disabled={draft.sendStatus === "sent" || draft.sendStatus === "sending"}
-                    onChange={(event) => {
-                      const editedSubject = event.target.value;
-                      setDrafts((current) =>
-                        current.map((item, itemIndex) =>
-                          itemIndex === index ? { ...item, editedSubject } : item
-                        )
-                      );
-                    }}
+                    type="checkbox"
+                    aria-label={`Select the email to ${row.company}`}
+                    checked={row.selected && isSendable(row)}
+                    disabled={isSending || !isSendable(row)}
+                    onChange={(event) =>
+                      updateRow(row.index, { selected: event.target.checked })
+                    }
                   />
-                </div>
-                <div className="field">
-                  <label htmlFor={`bulk-body-${index}`}>Email</label>
-                  <textarea
-                    id={`bulk-body-${index}`}
-                    rows={9}
-                    value={draft.editedBody ?? composeBody(draft)}
-                    disabled={draft.sendStatus === "sent" || draft.sendStatus === "sending"}
-                    onChange={(event) => {
-                      const editedBody = event.target.value;
-                      setDrafts((current) =>
-                        current.map((item, itemIndex) =>
-                          itemIndex === index ? { ...item, editedBody } : item
-                        )
-                      );
-                    }}
-                  />
-                </div>
-                {draft.sendError ? <p className="message error">{draft.sendError}</p> : null}
-                {draft.sendStatus !== "sent" ? (
-                  <button
-                    className="primary"
-                    type="button"
-                    disabled={draft.sendStatus === "sending"}
-                    onClick={() => handleApprove(draft, index)}
-                  >
-                    {draft.sendStatus === "sending"
-                      ? "Sending..."
-                      : mode === "auto"
-                        ? "Retry this email"
-                        : "Approve and send this email"}
-                  </button>
-                ) : null}
+                )}
+                <details className="bulk-draft">
+                  <summary>
+                    <span>{row.company} — {row.internship_subject}</span>
+                    <span className={`draft-status ${tone}`}>{label}</span>
+                  </summary>
+                  <div className="bulk-draft-content">
+                    <p><strong>To:</strong> {row.recipient}</p>
+                    <p><strong>Source:</strong> {row.worksheet}, row {row.row_number}</p>
+                    {row.status === "failed" ? (
+                      <>
+                        <p className="message error">{row.error}</p>
+                        <button
+                          className="ghost"
+                          type="button"
+                          onClick={() => handleRetry(row.index)}
+                          disabled={isGenerating}
+                        >
+                          Retry this row
+                        </button>
+                      </>
+                    ) : null}
+                    {row.status === "done" ? (
+                      <>
+                        <div className="field">
+                          <label htmlFor={`bulk-subject-${row.index}`}>Subject</label>
+                          <input
+                            id={`bulk-subject-${row.index}`}
+                            value={row.editedSubject ?? row.email.subject}
+                            disabled={isLocked(row)}
+                            onChange={(event) =>
+                              updateRow(row.index, { editedSubject: event.target.value })
+                            }
+                          />
+                        </div>
+                        <div className="field">
+                          <label htmlFor={`bulk-body-${row.index}`}>Email</label>
+                          <textarea
+                            id={`bulk-body-${row.index}`}
+                            rows={11}
+                            value={row.editedBody ?? composeBody(row.email)}
+                            disabled={isLocked(row)}
+                            onChange={(event) =>
+                              updateRow(row.index, { editedBody: event.target.value })
+                            }
+                          />
+                        </div>
+                        {isEdited(row) ? (
+                          <p className="message warning">
+                            You edited this draft, so its claim check no longer applies.
+                          </p>
+                        ) : (
+                          <ClaimList claims={row.email.claims} />
+                        )}
+                        {row.sendError ? <p className="message error">{row.sendError}</p> : null}
+                        {!isDemo && !isLocked(row) ? (
+                          <button
+                            className="ghost"
+                            type="button"
+                            disabled={isSending || gmailStatus !== "connected"}
+                            onClick={() => handleSendOne(row)}
+                          >
+                            {row.sendStatus === "duplicate" ? "Send anyway" : "Send this email"}
+                          </button>
+                        ) : null}
+                      </>
+                    ) : null}
+                  </div>
+                </details>
               </div>
-            </details>
-          ))}
+            );
+          })}
         </div>
       ) : null}
     </section>

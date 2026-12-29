@@ -1,7 +1,7 @@
+import secrets
 from pathlib import Path
 
 from cryptography.fernet import Fernet
-import secrets
 
 
 BACKEND_DIR = Path(__file__).resolve().parent

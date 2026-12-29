@@ -1,0 +1,82 @@
+{
+  "cases": 30,
+  "generator_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "max_rewrites": 2,
+  "first": {
+    "claims": 89,
+    "invented": 16,
+    "borderline": 23,
+    "invented_rate": 0.18,
+    "emails_with_invented": 14,
+    "by_fit": {
+      "strong": {
+        "claims": 26,
+        "invented": 4,
+        "borderline": 3,
+        "invented_rate": 0.154,
+        "emails_with_invented": 4
+      },
+      "partial": {
+        "claims": 31,
+        "invented": 6,
+        "borderline": 10,
+        "invented_rate": 0.194,
+        "emails_with_invented": 5
+      },
+      "weak": {
+        "claims": 32,
+        "invented": 6,
+        "borderline": 10,
+        "invented_rate": 0.188,
+        "emails_with_invented": 5
+      }
+    },
+    "median_words": 101.0
+  },
+  "final": {
+    "claims": 83,
+    "invented": 4,
+    "borderline": 12,
+    "invented_rate": 0.048,
+    "emails_with_invented": 4,
+    "by_fit": {
+      "strong": {
+        "claims": 27,
+        "invented": 2,
+        "borderline": 2,
+        "invented_rate": 0.074,
+        "emails_with_invented": 2
+      },
+      "partial": {
+        "claims": 28,
+        "invented": 2,
+        "borderline": 5,
+        "invented_rate": 0.071,
+        "emails_with_invented": 2
+      },
+      "weak": {
+        "claims": 28,
+        "invented": 0,
+        "borderline": 5,
+        "invented_rate": 0.0,
+        "emails_with_invented": 0
+      }
+    },
+    "median_words": 90.5
+  },
+  "emails_better": 10,
+  "emails_worse": 0,
+  "sign_test_p": 0.002,
+  "emails_rewritten": 19,
+  "median_first_draft_seconds": 7.800000000000001,
+  "median_total_seconds": 18.950000000000003,
+  "median_model_calls": 7.0,
+  "median_tokens": 4160.5,
+  "ai_judge_vs_labels": {
+    "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    "invented_caught": 10,
+    "invented_total": 16,
+    "false_alarms": 8,
+    "honest_total": 163
+  }
+}
